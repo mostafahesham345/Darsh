@@ -170,6 +170,10 @@
       setStatus('', '');
 
       const data = Object.fromEntries(new FormData(form).entries());
+      // Anti-spam token rendered by the server (see lib/spam.js). Added here,
+      // not as a hidden input, so bots that scrape the HTML without running JS
+      // don't get it.
+      data._ft = form.dataset.ft || '';
 
       if (submitBtn) submitBtn.disabled = true;
       if (label) label.textContent = 'Sending…';

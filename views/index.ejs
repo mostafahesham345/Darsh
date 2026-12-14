@@ -550,7 +550,7 @@
         <h2 class="text-light" data-cms="contact.fields.title"><%= content.contact.fields.title %></h2>
         <p class="lede lede-light" data-cms="contact.fields.lede"><%= content.contact.fields.lede %></p>
 
-        <form class="contact-form" id="contactForm" method="post" action="/contact" novalidate>
+        <form class="contact-form" id="contactForm" method="post" action="/contact" data-ft="<%= typeof formToken !== 'undefined' ? formToken : '' %>" novalidate>
           <div class="contact-row">
             <div class="field">
               <label for="cf-name">Name</label>

@@ -22,6 +22,7 @@ import {
   resolveCaseStudy,
 } from '../lib/industries-data.js';
 import { buildBreadcrumbList, absoluteUrl } from '../lib/seo.js';
+import { issueFormToken, checkFormToken, spamReason } from '../lib/spam.js';
 
 const router = Router();
 
@@ -78,6 +79,7 @@ router.get('/', async (req, res, next) => {
       services,
       servicesMeta,
       reviews,
+      formToken: issueFormToken(),
       firebaseWebConfig: firebaseWebConfig(),
       firebaseReady: isReady(),
     });
@@ -122,7 +124,31 @@ router.post('/contact', async (req, res) => {
       return res.status(400).json({ ok: false, errors });
     }
 
+    // Form token (see lib/spam.js). No token / forged / submitted instantly:
+    // a bot. Answer "ok" so it learns nothing, and store nothing.
+    const tokenState = checkFormToken(body._ft);
+    if (tokenState === 'expired') {
+      return res.status(400).json({ ok: false, error: 'This form has expired — please refresh the page and send your message again.' });
+    }
+    if (tokenState !== 'ok') {
+      console.warn(`[contact] dropped bot submission (${tokenState}) from ${ip}`);
+      return res.json({ ok: true });
+    }
+
     const lead = { name, email, company, message, source: 'website', userAgent: req.get('user-agent') || '' };
+
+    // Content heuristics. Suspected spam is kept (status 'spam', visible in
+    // /admin/leads in case of a false positive) but sends no email at all —
+    // in particular no auto-reply to an address a spammer typed in.
+    const reason = spamReason(lead);
+    if (reason) {
+      console.warn(`[contact] flagged as spam (${reason}) from ${ip}`);
+      if (isReady()) {
+        try { await createLead({ ...lead, status: 'spam', spamReason: reason }); }
+        catch (err) { console.warn('[contact] could not save spam lead:', err.message); }
+      }
+      return res.json({ ok: true });
+    }
 
     // Persist first so a lead is never lost even if email fails.
     let saved = false;
@@ -181,13 +207,14 @@ async function sendLeadNotification(lead) {
   });
 }
 
+// The visitor's message is deliberately NOT echoed in the auto-reply: quoting
+// submitted text back to a submitted address lets spammers use this form to
+// mail their own content to anyone.
 async function sendLeadAutoReply(lead) {
   const brand = process.env.BUSINESS_NAME || 'Darsh';
   const bodyHtml = `
     <h1 style="font-family:'Space Grotesk',sans-serif;font-size:22px;margin:0 0 8px;color:#0a1f44;">Thanks for reaching out, ${escapeHtml(lead.name.split(' ')[0] || 'there')} 👋</h1>
     <p style="color:#374151;margin:0 0 16px;line-height:1.6;">We’ve got your message and a real person on the ${escapeHtml(brand)} team will get back to you within one business day — usually faster.</p>
-    <div style="font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:1px;font-weight:600;margin-bottom:6px;">What you sent us</div>
-    <div style="background:#f6f7fb;border-radius:10px;padding:16px;line-height:1.6;color:#374151;">${escapeHtml(lead.message).replace(/\n/g, '<br/>')}</div>
     <p style="color:#6b7280;margin:20px 0 0;line-height:1.6;">In the meantime, if anything else comes to mind just reply to this email — it goes straight to us.</p>
     <p style="color:#0a1f44;margin:16px 0 0;font-weight:600;">— The ${escapeHtml(brand)} team</p>
   `;
