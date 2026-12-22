@@ -1,15 +1,16 @@
-<aside class="sidebar">
+<a class="skip" href="#main">Skip to content</a>
+<%# On small screens the links sit behind the Menu button (public/js/admin-shell.js). %>
+<aside class="sidebar" id="sidebar">
   <div class="sidebar-brand">
-    <img src="/images/Logo.png" alt="" class="sidebar-logo" />
-    <div>
-      <div class="name">Darsh</div>
-      <div class="sub">Admin</div>
-    </div>
+    <a href="/admin"><img src="/images/wordmark.webp" alt="Darsh admin" width="118" height="17" /></a>
+    <button type="button" class="btn btn-sm menu-toggle" aria-expanded="false" aria-controls="sidebarNav">Menu</button>
   </div>
 
-  <a href="/admin" class="nav-item<%= active === 'dashboard' ? ' active' : '' %>">
+  <nav class="sidebar-nav" id="sidebarNav" aria-label="Admin">
+
+  <a href="/admin" class="nav-item<%= active === 'dashboard' ? ' active' : '' %>"<%- active === 'dashboard' ? ' aria-current="page"' : '' %>>
     <span class="icon">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
         <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
       </svg>
@@ -17,9 +18,9 @@
     Dashboard
   </a>
 
-  <a href="/admin/analytics" class="nav-item<%= active === 'analytics' ? ' active' : '' %>">
+  <a href="/admin/analytics" class="nav-item<%= active === 'analytics' ? ' active' : '' %>"<%- active === 'analytics' ? ' aria-current="page"' : '' %>>
     <span class="icon">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
       </svg>
     </span>
@@ -28,9 +29,9 @@
 
   <div class="nav-group-label">Business</div>
 
-  <a href="/admin/leads" class="nav-item<%= active === 'leads' ? ' active' : '' %>">
+  <a href="/admin/leads" class="nav-item<%= active === 'leads' ? ' active' : '' %>"<%- active === 'leads' ? ' aria-current="page"' : '' %>>
     <span class="icon">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/>
         <polyline points="22,6 12,13 2,6"/>
       </svg>
@@ -39,9 +40,9 @@
     <% if (typeof newLeads !== 'undefined' && newLeads > 0) { %><span class="nav-badge"><%= newLeads %></span><% } %>
   </a>
 
-  <a href="/admin/reviews" class="nav-item<%= active === 'reviews' ? ' active' : '' %>">
+  <a href="/admin/reviews" class="nav-item<%= active === 'reviews' ? ' active' : '' %>"<%- active === 'reviews' ? ' aria-current="page"' : '' %>>
     <span class="icon">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
       </svg>
     </span>
@@ -49,9 +50,9 @@
     <% if (typeof pendingReviews !== 'undefined' && pendingReviews > 0) { %><span class="nav-badge"><%= pendingReviews %></span><% } %>
   </a>
 
-  <a href="/admin/clients" class="nav-item<%= active === 'clients' ? ' active' : '' %>">
+  <a href="/admin/clients" class="nav-item<%= active === 'clients' ? ' active' : '' %>"<%- active === 'clients' ? ' aria-current="page"' : '' %>>
     <span class="icon">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
         <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
       </svg>
@@ -59,9 +60,9 @@
     Clients
   </a>
 
-  <a href="/admin/contracts" class="nav-item<%= active === 'contracts' ? ' active' : '' %>">
+  <a href="/admin/contracts" class="nav-item<%= active === 'contracts' ? ' active' : '' %>"<%- active === 'contracts' ? ' aria-current="page"' : '' %>>
     <span class="icon">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
         <polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/>
       </svg>
@@ -69,18 +70,18 @@
     Contracts
   </a>
 
-  <a href="/admin/call-guide" class="nav-item<%= active === 'call-guide' ? ' active' : '' %>">
+  <a href="/admin/call-guide" class="nav-item<%= active === 'call-guide' ? ' active' : '' %>"<%- active === 'call-guide' ? ' aria-current="page"' : '' %>>
     <span class="icon">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
       </svg>
     </span>
     Call Guide
   </a>
 
-  <a href="/admin/invoices" class="nav-item<%= active === 'invoices' ? ' active' : '' %>">
+  <a href="/admin/invoices" class="nav-item<%= active === 'invoices' ? ' active' : '' %>"<%- active === 'invoices' ? ' aria-current="page"' : '' %>>
     <span class="icon">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <rect x="4" y="2" width="16" height="20" rx="2"/>
         <line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="12" y2="15"/>
       </svg>
@@ -88,9 +89,9 @@
     Invoices
   </a>
 
-  <a href="/admin/quotes" class="nav-item<%= active === 'quotes' ? ' active' : '' %>">
+  <a href="/admin/quotes" class="nav-item<%= active === 'quotes' ? ' active' : '' %>"<%- active === 'quotes' ? ' aria-current="page"' : '' %>>
     <span class="icon">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
         <polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/>
         <line x1="9" y1="9" x2="10" y2="9"/>
@@ -99,9 +100,9 @@
     Quotes
   </a>
 
-  <a href="/admin/projects" class="nav-item<%= active === 'projects' ? ' active' : '' %>">
+  <a href="/admin/projects" class="nav-item<%= active === 'projects' ? ' active' : '' %>"<%- active === 'projects' ? ' aria-current="page"' : '' %>>
     <span class="icon">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
       </svg>
     </span>
@@ -110,9 +111,9 @@
 
   <div class="nav-group-label">Website</div>
 
-  <a href="/admin/content" class="nav-item<%= active === 'content' || (active && active.startsWith('content:')) ? ' active' : '' %>">
+  <a href="/admin/content" class="nav-item<%= active === 'content' || (active && active.startsWith('content:')) ? ' active' : '' %>"<%- active === 'content' || (active && active.startsWith('content:')) ? ' aria-current="page"' : '' %>>
     <span class="icon">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
         <polyline points="14 2 14 8 20 8"/>
         <line x1="16" y1="13" x2="8" y2="13"/>
@@ -127,24 +128,25 @@
       <% const sectionList = [
         ['meta', 'Page title & SEO'],
         ['nav', 'Top navigation'],
-        ['hero', 'Hero / landing'],
+        ['hero', 'Hero & stats'],
         ['brands', 'Brands we worked with'],
-        ['services', 'Services'],
+        ['services', 'Services heading'],
         ['process', 'Process'],
         ['why', 'Why Darsh'],
-        ['work', 'Selected work'],
+        ['work', 'Projects'],
+        ['apps', 'Phone apps'],
         ['contact', 'Contact'],
         ['footer', 'Footer'],
       ]; %>
       <% sectionList.forEach(function(pair) { %>
-        <a href="/admin/content/<%= pair[0] %>" class="nav-item<%= active === ('content:' + pair[0]) ? ' active' : '' %>"><%= pair[1] %></a>
+        <a href="/admin/content/<%= pair[0] %>" class="nav-item<%= active === ('content:' + pair[0]) ? ' active' : '' %>"<%- active === ('content:' + pair[0]) ? ' aria-current="page"' : '' %>><%= pair[1] %></a>
       <% }); %>
     </div>
   <% } %>
 
-  <a href="/" target="_blank" class="nav-item">
+  <a href="/" target="_blank" rel="noopener" class="nav-item">
     <span class="icon">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
         <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
       </svg>
@@ -158,4 +160,5 @@
       <button type="submit">Sign out</button>
     </form>
   </div>
+  </nav>
 </aside>

@@ -2,44 +2,42 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Client Portal — Darsh</title>
   <link rel="icon" type="image/png" href="/images/Logo.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/portal.css" />
+  <meta name="theme-color" content="#07162f" />
+  <meta name="robots" content="noindex" />
+  <%- include('../partials/styles', { sheet: '/css/portal.css' }) %>
 </head>
 <body>
-  <div class="auth-wrap">
-    <div class="auth-card">
-      <img src="/images/LogoDark.png" alt="Darsh logo" class="auth-logo" decoding="async" />
+  <main class="auth-wrap">
+    <div class="auth-card glass">
+      <a class="auth-logo" href="/"><img src="/images/wordmark.webp" alt="Darsh logo" width="146" height="21" /></a>
 
       <% if (sent) { %>
         <div class="auth-sent">
-          <div class="icon">📬</div>
-          <h1>Check your email</h1>
+          <h1 class="fade">Check your email</h1>
           <p class="sub">If that address belongs to a client, we've sent a secure sign-in link. It expires in 30 minutes.</p>
           <p class="auth-note"><a href="/portal/login">← Use a different email</a></p>
         </div>
       <% } else { %>
-        <h1>Client Portal</h1>
+        <h1 class="fade">Client Portal</h1>
         <p class="sub">Enter your email and we'll send you a secure sign-in link — no password needed.</p>
 
-        <% if (error) { %><div class="auth-alert err"><%= error %></div><% } %>
-        <% if (!firebaseReady) { %><div class="auth-alert err">The portal is offline right now. Please contact us directly.</div><% } %>
+        <% if (error) { %><div class="auth-alert err" role="alert"><%= error %></div><% } %>
+        <% if (!firebaseReady) { %><div class="auth-alert err" role="alert">The portal is offline right now. Please contact us directly.</div><% } %>
 
         <form method="post" action="/portal/login">
-          <div class="auth-field">
+          <div class="field">
             <label for="email">Email address</label>
             <input id="email" name="email" type="email" placeholder="you@company.com" autocomplete="email" required autofocus />
           </div>
-          <button type="submit" class="auth-btn">Send sign-in link</button>
+          <button type="submit" class="btn btn-yellow btn-block">Send sign-in link</button>
         </form>
 
         <p class="auth-note">Not a client yet? <a href="/#contact">Start a project →</a></p>
       <% } %>
     </div>
-  </div>
+  </main>
 </body>
 </html>

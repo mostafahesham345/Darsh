@@ -3,8 +3,8 @@
 <div class="app-shell">
   <%- include('../_sidebar', { active: 'projects', adminEmail }) %>
 
-  <main class="main">
-    <div class="page-head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+  <main class="main" id="main">
+    <div class="page-head with-action">
       <div>
         <h1>Projects</h1>
         <p>Track every project through its stages — clients get an email each time you move one forward.</p>
@@ -17,10 +17,9 @@
     <% if (flash) { %><div class="alert <%= (typeof flashWarn !== 'undefined' && flashWarn) ? 'alert-warn' : 'alert-ok' %>"><%= flash %></div><% } %>
 
     <% if (!projects.length) { %>
-      <div class="form" style="text-align:center;padding:56px 28px;">
-        <div style="font-size:2.6rem;margin-bottom:12px;">🚀</div>
-        <h2 style="margin:0 0 6px;">No active projects</h2>
-        <p class="hint" style="margin-bottom:18px;">Add a project to a client and start tracking progress.</p>
+      <div class="form empty">
+        <h2>No active projects</h2>
+        <p class="hint">Add a project to a client and start tracking progress.</p>
         <a href="/admin/projects/new" class="btn btn-yellow">+ New project</a>
       </div>
     <% } else { %>
@@ -33,7 +32,7 @@
           <div class="project-card">
             <div class="project-card-head">
               <div>
-                <h3><%= p.name %></h3>
+                <h2><%= p.name %></h2>
                 <div class="sub"><%= p.clientName || 'No client' %><%= p.clientEmail ? ' · ' + p.clientEmail : '' %></div>
               </div>
               <span class="badge <%= p.stage === 'done' ? 'badge-ok' : 'badge-info' %>"><%= meta.label %></span>
@@ -52,15 +51,15 @@
             </div>
 
             <form method="post" action="/admin/projects/<%= p.id %>/stage" class="stage-form">
-              <label>Advance stage</label>
+              <label for="stage-<%= p.id %>">Advance stage</label>
               <div class="stage-controls">
-                <select name="stage">
+                <select name="stage" id="stage-<%= p.id %>">
                   <% stages.forEach(function(s) { %>
                     <option value="<%= s.key %>" <%= s.key === p.stage ? 'selected' : '' %>><%= s.label %></option>
                   <% }); %>
                 </select>
               </div>
-              <input type="text" name="note" placeholder="Optional note for the client (e.g. 'Mockups uploaded for review')" />
+              <input type="text" name="note" aria-label="Note for the client" placeholder="Optional note for the client (e.g. 'Mockups uploaded for review')" />
               <div class="project-actions">
                 <a href="/admin/projects/<%= p.id %>" class="btn btn-ghost btn-sm">Details</a>
                 <a href="/admin/projects/<%= p.id %>/edit" class="btn btn-ghost btn-sm">Edit</a>

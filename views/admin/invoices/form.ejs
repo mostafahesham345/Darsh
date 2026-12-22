@@ -4,10 +4,10 @@
 <div class="app-shell">
   <%- include('../_sidebar', { active: 'invoices', adminEmail }) %>
 
-  <main class="main">
+  <main class="main" id="main">
     <div class="page-head">
       <h1><%= isEdit ? 'Edit invoice' : 'New invoice' %></h1>
-      <p><a href="/admin/invoices" style="color:var(--muted);">← Back to invoices</a><% if (!isEdit) { %> · When you save, the invoice email is sent to the client automatically.<% } else { %> · Editing won't re-send the email — use "Resend" from the list for that.<% } %></p>
+      <p><a class="back" href="/admin/invoices">← Back to invoices</a><% if (!isEdit) { %> · When you save, the invoice email is sent to the client automatically.<% } else { %> · Editing won't re-send the email — use "Resend" from the list for that.<% } %></p>
     </div>
 
     <% if (!firebaseReady) { %>

@@ -2,6 +2,7 @@ import express from 'express';
 import session from 'express-session';
 import compression from 'compression';
 import path from 'node:path';
+import { statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import publicRoutes from './routes/public.js';
 import adminRoutes from './routes/admin.js';
@@ -15,6 +16,9 @@ import reviewsRoutes from './routes/reviews.js';
 import portalRoutes from './routes/portal.js';
 import showcaseRoutes from './routes/showcase.js';
 import * as seo from './lib/seo.js';
+import { services } from './lib/services-data.js';
+import { industries } from './lib/industries-data.js';
+import { getAllSections, defaults as defaultContent } from './lib/content.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -28,6 +32,20 @@ app.set('trust proxy', 1);
 // every view as a local. Without this the views fall back to a createRequire()
 // workaround, which trips Node's ExperimentalWarning on each render.
 app.locals.seo = seo;
+
+// The footer on every public page links to these (views/partials/footer.ejs).
+app.locals.navServices = services.filter((s) => seo.SERVICE_PAGE_SLUGS.includes(s.slug));
+app.locals.navIndustries = industries;
+
+// asset('/css/site.css') → '/css/site.css?v=<file time>'. Browsers may keep CSS
+// and JS for an hour, so without this a deploy could pair new HTML with old styles.
+app.locals.asset = (url) => {
+  try {
+    return `${url}?v=${Math.floor(statSync(path.join(__dirname, 'public', url)).mtimeMs).toString(36)}`;
+  } catch {
+    return url;
+  }
+};
 
 // Gzip/Brotli every text response (HTML, CSS, JS, JSON). Must sit ahead of the
 // static and route handlers so it can wrap their writes.
@@ -55,7 +73,7 @@ app.use(
 // owns /showcase/designs/* (other /showcase/* paths fall through to static).
 app.use('/showcase', showcaseRoutes);
 
-// Static cache policy. Asset filenames are unhashed (/css/landing.css,
+// Static cache policy. Asset filenames are unhashed (/css/site.css,
 // /images/…), so a long `immutable` cache would strand visitors on stale CSS
 // after a deploy. Instead: a short freshness window plus ETag/Last-Modified
 // revalidation, so an unchanged file costs a 304 instead of a full download and
@@ -99,11 +117,12 @@ app.use('/admin', adminRoutes);
 app.use('/portal', portalRoutes);
 app.use('/', publicRoutes);
 
-app.use((req, res) => {
+app.use(async (req, res) => {
   if (req.get('accept')?.includes('application/json')) {
     return res.status(404).json({ error: 'Not found' });
   }
-  res.status(404).send('<pre>404 — Not found</pre>');
+  // getAllSections() falls back to the built-in content when Firestore is down.
+  res.status(404).render('error', { code: 404, content: await getAllSections() });
 });
 
 app.use((err, req, res, next) => {
@@ -112,7 +131,15 @@ app.use((err, req, res, next) => {
   if (req.path.startsWith('/admin') && req.get('accept')?.includes('application/json')) {
     return res.status(500).json({ error: err.message });
   }
-  res.status(500).send(`<pre>${err.stack || err.message}</pre>`);
+  // Stack traces are for developers: visitors on the live site never see one.
+  if (process.env.NODE_ENV === 'production') {
+    // Built-in content, not the CMS: the database may be what just failed.
+    return res.status(500).render('error', { code: 500, content: defaultContent }, (renderErr, html) => {
+      if (renderErr) return res.type('text/plain').send('Something went wrong. Please try again in a moment.');
+      res.send(html);
+    });
+  }
+  res.status(500).type('text/plain').send(err.stack || err.message);
 });
 
 app.listen(port, () => {

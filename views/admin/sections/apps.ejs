@@ -1,0 +1,119 @@
+<%- include('../_head', { pageTitle: 'Phone apps' }) %>
+<%
+  var MAX_SHOTS = 5;
+  function esc(v) {
+    return String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function shotBlock(nameBase, shot) {
+    var url = esc((shot && shot.url) || '');
+    var path = esc((shot && shot.path) || '');
+    return '<div class="image-uploader" data-uploader data-key="screenshot">'
+      + '<div class="image-drop">'
+      + '<div class="preview' + (url ? '' : ' empty') + '" style="' + (url ? "background-image: url('" + url + "'); background-size: contain;" : '') + '">' + (url ? '' : 'No image') + '</div>'
+      + '<div class="actions"><label class="pick">Choose image<input type="file" accept="image/*" /></label>'
+      + '<button type="button" class="clear">Remove</button><small>Tall phone screenshot. Max 8MB.</small></div>'
+      + '</div>'
+      + '<input type="hidden" name="' + nameBase + '[url]" value="' + url + '" />'
+      + '<input type="hidden" name="' + nameBase + '[path]" value="' + path + '" />'
+      + '</div>';
+  }
+%>
+
+<div class="app-shell">
+  <%- include('../_sidebar', { active: 'content:apps', adminEmail }) %>
+
+  <main class="main" id="main">
+    <div class="page-head">
+      <h1>Phone apps</h1>
+      <p>The "Phone apps" section on the homepage, under your website projects. Each app shows its screenshots and App Store / Google Play buttons.</p>
+    </div>
+
+    <% if (saved) { %><div class="alert alert-ok">Saved! Your changes are live.</div><% } %>
+    <% if (!firebaseReady) { %><div class="alert alert-warn">Firebase isn't connected — saves won't work.</div><% } %>
+
+    <form method="post" action="/admin/content/apps" class="form-root">
+      <div class="form">
+        <h2>Section heading</h2>
+        <div class="field">
+          <label>Eyebrow (small label above the title)</label>
+          <input type="text" name="fields[eyebrow]" value="<%= section.fields.eyebrow %>" />
+        </div>
+        <div class="field">
+          <label>Title</label>
+          <input type="text" name="fields[title]" value="<%= section.fields.title %>" />
+        </div>
+        <div class="field">
+          <label>Description paragraph</label>
+          <textarea name="fields[lede]"><%= section.fields.lede %></textarea>
+        </div>
+      </div>
+
+      <div class="form">
+        <h2>Apps</h2>
+        <p class="hint">One block per app. Leave a store link empty if the app isn't on that store. Up to <%= MAX_SHOTS %> screenshots each, shown left to right.</p>
+        <div class="repeater" data-repeater data-template="appItem">
+          <% (section.items || []).forEach(function(app, i) { %>
+            <div class="repeater-item">
+              <h3>App #<span class="idx"><%= i + 1 %></span></h3>
+              <button type="button" class="remove-btn">Remove</button>
+              <div class="field">
+                <label>App name</label>
+                <input type="text" name="items[<%= i %>][title]" value="<%= app.title %>" />
+              </div>
+              <div class="field">
+                <label>Description</label>
+                <textarea name="items[<%= i %>][description]"><%= app.description %></textarea>
+              </div>
+              <div class="field">
+                <label>Tags (comma-separated)</label>
+                <input type="text" name="items[<%= i %>][tagsText]" value="<%= (app.tags || []).join(', ') %>" />
+                <div class="help">e.g. "iOS, Android, Marketplace"</div>
+              </div>
+              <div class="row-2">
+                <div class="field">
+                  <label>App Store link</label>
+                  <input type="url" name="items[<%= i %>][appStoreUrl]" value="<%= app.appStoreUrl || '' %>" placeholder="https://apps.apple.com/..." />
+                </div>
+                <div class="field">
+                  <label>Google Play link</label>
+                  <input type="url" name="items[<%= i %>][playStoreUrl]" value="<%= app.playStoreUrl || '' %>" placeholder="https://play.google.com/store/apps/details?id=..." />
+                </div>
+              </div>
+              <div class="field">
+                <label>Screenshots</label>
+                <% for (var k = 0; k < MAX_SHOTS; k++) { %>
+                  <%- shotBlock('items[' + i + '][screenshots][' + k + ']', (app.screenshots || [])[k]) %>
+                <% } %>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+        <button type="button" class="repeater-add">+ Add app</button>
+
+        <template data-tpl="appItem">
+          <div class="repeater-item">
+            <h3>App #<span class="idx">__I__</span></h3>
+            <button type="button" class="remove-btn">Remove</button>
+            <div class="field"><label>App name</label><input type="text" name="items[__I0__][title]" /></div>
+            <div class="field"><label>Description</label><textarea name="items[__I0__][description]"></textarea></div>
+            <div class="field"><label>Tags (comma-separated)</label><input type="text" name="items[__I0__][tagsText]" /></div>
+            <div class="row-2">
+              <div class="field"><label>App Store link</label><input type="url" name="items[__I0__][appStoreUrl]" placeholder="https://apps.apple.com/..." /></div>
+              <div class="field"><label>Google Play link</label><input type="url" name="items[__I0__][playStoreUrl]" placeholder="https://play.google.com/store/apps/details?id=..." /></div>
+            </div>
+            <div class="field">
+              <label>Screenshots</label>
+              <% for (var t = 0; t < MAX_SHOTS; t++) { %>
+                <%- shotBlock('items[__I0__][screenshots][' + t + ']', null) %>
+              <% } %>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <%- include('../_form_footer') %>
+    </form>
+  </main>
+</div>
+</body>
+</html>

@@ -1,20 +1,37 @@
 <%
-  // On sub-pages, rewrite same-page anchors (#foo) to point back to the home page.
+  /*
+   * Site header, on every public page. Locals: { content, home, brandName? }.
+   *
+   * All CMS nav links are rendered. Wide screens show the first four, so the bar
+   * stays calm; the menu button shows every one, and the footer lists them all
+   * too. Order them in Admin → Top navigation. If long labels stop fitting,
+   * landing.js switches the bar to the menu button (class "compact").
+   *
+   * Hooks used by public/js/landing.js: #nav, #navLinks, #navBurger.
+   */
+  var navC = content.nav || {};
+  // On sub-pages, same-page anchors (#foo) point back to the home page.
   function navHref(h) { return (!home && h && h.charAt(0) === '#') ? '/' + h : h; }
+  var logoUrl = (navC.images && navC.images.logo && navC.images.logo.url) || '/images/LogoNav.webp';
+  var logoName = (typeof brandName !== 'undefined' && brandName) || 'Darsh';
+  var cta = content.hero && content.hero.links && content.hero.links.primaryCta;
+  var ctaHref = (typeof contactHref !== 'undefined' && contactHref) || '#contact';
 %>
+<a class="skip" href="#main">Skip to content</a>
 <header class="nav" id="nav">
-  <a href="<%= home ? '#top' : '/' %>" class="nav-brand" aria-label="Darsh home" data-cms="nav.images.logo">
-    <img src="<%= content.nav.images.logo.url %>" alt="Darsh logo" width="<%= content.nav.images.logo.width || 500 %>" height="<%= content.nav.images.logo.height || 500 %>" decoding="async" fetchpriority="high" />
-  </a>
-
-  <nav class="nav-links" id="navLinks">
-    <% (content.nav.links || []).forEach(function(link) { %>
-      <a href="<%= navHref(link.href) %>"><%= link.label %></a>
-    <% }); %>
-    <a href="/portal/login" class="btn btn-portal"><%= content.nav.fields.portalLabel %></a>
-  </nav>
-
-  <button class="nav-burger" id="navBurger" aria-label="Menu" aria-expanded="false">
-    <span></span><span></span><span></span>
-  </button>
+  <div class="wrap nav-bar glass-blur">
+    <a href="<%= home ? '#top' : '/' %>" class="nav-logo" aria-label="<%= logoName %> home" data-cms="nav.images.logo">
+      <img src="<%= logoUrl %>" alt="<%= logoName %> logo" width="144" height="36" decoding="async" />
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <% (navC.links || []).forEach(function (link) { if (!link || !link.label) return; %>
+        <a href="<%= navHref(link.href) %>"><%= link.label %></a>
+      <% }); %>
+      <% if (navC.fields && navC.fields.portalLabel) { %><a href="/portal/login" class="nav-portal"><%= navC.fields.portalLabel %></a><% } %>
+    </nav>
+    <a href="<%= ctaHref %>" class="btn btn-yellow btn-sm nav-cta"><%= (cta && cta.label) || 'Start a project' %></a>
+    <button class="nav-burger" id="navBurger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="b1" d="M4 8h16"/><path class="b2" d="M4 16h16"/></svg>
+    </button>
+  </div>
 </header>

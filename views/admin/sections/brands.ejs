@@ -3,9 +3,9 @@
 <div class="app-shell">
   <%- include('../_sidebar', { active: 'content:brands', adminEmail }) %>
 
-  <main class="main">
+  <main class="main" id="main">
     <div class="page-head">
-      <h1>🏢 Brands we worked with</h1>
+      <h1>Brands we worked with</h1>
       <p>Upload brand logos. They slide across a strip under the hero. If there are no logos, the whole section is hidden.</p>
     </div>
 
@@ -28,7 +28,7 @@
         <div class="repeater" data-repeater data-template="brandLogo">
           <% (section.items || []).forEach(function(item, i) { %>
             <div class="repeater-item">
-              <h4>Logo #<span class="idx"><%= i + 1 %></span></h4>
+              <h3>Logo #<span class="idx"><%= i + 1 %></span></h3>
               <button type="button" class="remove-btn">Remove</button>
 
               <div class="field">
@@ -51,7 +51,7 @@
 
               <div class="field">
                 <label>Brand name (for accessibility)</label>
-                <input type="text" name="items[<%= i %>][name]" value="<%= item.name || '' %>" placeholder="e.g. Big Birdz" />
+                <input type="text" name="items[<%= i %>][name]" value="<%= item.name || '' %>" placeholder="e.g. Yafa Coffee" />
               </div>
             </div>
           <% }); %>
@@ -60,7 +60,7 @@
 
         <template data-tpl="brandLogo">
           <div class="repeater-item">
-            <h4>Logo #<span class="idx">__I__</span></h4>
+            <h3>Logo #<span class="idx">__I__</span></h3>
             <button type="button" class="remove-btn">Remove</button>
             <div class="field">
               <label>Logo image</label>
@@ -79,7 +79,7 @@
             </div>
             <div class="field">
               <label>Brand name (for accessibility)</label>
-              <input type="text" name="items[__I0__][name]" placeholder="e.g. Big Birdz" />
+              <input type="text" name="items[__I0__][name]" placeholder="e.g. Yafa Coffee" />
             </div>
           </div>
         </template>

@@ -3,9 +3,9 @@
 <div class="app-shell">
   <%- include('../_sidebar', { active: 'content:nav', adminEmail }) %>
 
-  <main class="main">
+  <main class="main" id="main">
     <div class="page-head">
-      <h1>🧭 Top navigation</h1>
+      <h1>Top navigation</h1>
       <p>The bar at the top of every page — logo, menu items, and the portal button.</p>
     </div>
 
@@ -43,11 +43,11 @@
 
       <div class="form">
         <h2>Menu items</h2>
-        <p class="hint">The links in the middle of the nav bar. You can reorder, add, or remove them.</p>
+        <p class="hint">The links in the top menu. Only the <strong>first 4</strong> show on the homepage header, so put the most important first. Every page is also linked from the footer.</p>
         <div class="repeater" data-repeater data-template="navLink">
           <% (section.links || []).forEach(function(link, i) { %>
             <div class="repeater-item">
-              <h4>Menu item #<span class="idx"><%= i + 1 %></span></h4>
+              <h3>Menu item #<span class="idx"><%= i + 1 %></span></h3>
               <button type="button" class="remove-btn">Remove</button>
               <div class="row-2">
                 <div class="field">
@@ -67,7 +67,7 @@
 
         <template data-tpl="navLink">
           <div class="repeater-item">
-            <h4>Menu item #<span class="idx">__I__</span></h4>
+            <h3>Menu item #<span class="idx">__I__</span></h3>
             <button type="button" class="remove-btn">Remove</button>
             <div class="row-2">
               <div class="field"><label>Text shown on screen</label><input type="text" name="links[__I0__][label]" /></div>

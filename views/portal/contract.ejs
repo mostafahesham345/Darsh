@@ -2,31 +2,24 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title><%= contract.title || 'Contract' %> — Darsh</title>
   <link rel="icon" type="image/png" href="/images/Logo.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/portal.css" />
+  <meta name="theme-color" content="#07162f" />
+  <meta name="robots" content="noindex" />
+  <%- include('../partials/styles', { sheet: '/css/portal.css' }) %>
 </head>
 <body>
-  <header class="portal-top">
-    <a href="/portal" class="brand"><img src="/images/LogoNav.png" alt="Darsh client portal — home" decoding="async" onerror="this.src='/images/Logo.png'" /></a>
-    <div class="right">
-      <span class="who"><%= client.name || client.email %></span>
-      <form method="post" action="/portal/logout"><button type="submit">Sign out</button></form>
-    </div>
-  </header>
+  <%- include('_top', { client: client }) %>
 
-  <main class="portal-main contract-page">
+  <main id="main" class="portal-main contract-page">
     <a href="/portal" class="contract-back">← Back to portal</a>
 
     <% if (signed) { %>
-      <div class="contract-flash ok">✓ Thank you — your signature has been recorded. This contract is now fully signed.</div>
+      <div class="contract-flash ok" role="status">Thank you — your signature has been recorded. This contract is now fully signed.</div>
     <% } %>
     <% if (error) { %>
-      <div class="contract-flash err">Please enter your first and last name and tick the agreement box to sign.</div>
+      <div class="contract-flash err" role="alert">Please enter your first and last name and tick the agreement box to sign.</div>
     <% } %>
 
     <%
@@ -116,29 +109,29 @@
 
     <% if (contract.status !== 'signed') { %>
       <div class="sign-box">
-        <h3>Sign this contract</h3>
+        <h2>Sign this contract</h2>
         <p>Type your legal first and last name below to sign. Your typed name is your electronic signature and is legally binding.</p>
         <form method="post" action="/portal/contracts/<%= contract.id %>/sign">
           <div class="sign-row">
-            <div class="auth-field">
+            <div class="field">
               <label for="firstName">First name</label>
-              <input id="firstName" name="firstName" type="text" required />
+              <input id="firstName" name="firstName" type="text" autocomplete="given-name" required />
             </div>
-            <div class="auth-field">
+            <div class="field">
               <label for="lastName">Last name</label>
-              <input id="lastName" name="lastName" type="text" required />
+              <input id="lastName" name="lastName" type="text" autocomplete="family-name" required />
             </div>
           </div>
           <label class="agree">
             <input type="checkbox" name="agree" value="1" required />
             <span>I have read and agree to the terms of this contract, and I consent to signing it electronically.</span>
           </label>
-          <button type="submit" class="auth-btn">Sign &amp; submit</button>
+          <button type="submit" class="btn btn-yellow">Sign &amp; submit</button>
         </form>
       </div>
     <% } else { %>
       <div class="sign-done">
-        <a class="dl-btn" href="/portal/contracts/<%= contract.id %>/download">Download signed PDF</a>
+        <a class="btn btn-yellow" href="/portal/contracts/<%= contract.id %>/download">Download signed PDF</a>
       </div>
     <% } %>
   </main>

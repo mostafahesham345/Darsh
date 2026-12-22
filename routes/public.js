@@ -80,6 +80,7 @@ router.get('/', async (req, res, next) => {
       servicesMeta,
       reviews,
       formToken: issueFormToken(),
+      industries,
       firebaseWebConfig: firebaseWebConfig(),
       firebaseReady: isReady(),
     });
@@ -295,6 +296,7 @@ router.get('/services', async (req, res, next) => {
       service: null, // index mode
       detail: null,
       related: [],
+      formToken: issueFormToken(),
     });
   } catch (err) {
     next(err);
@@ -318,6 +320,7 @@ router.get('/services/:slug', async (req, res, next) => {
       service,
       detail: getServiceDetail(service.slug),
       related: relatedServices(service.slug),
+      formToken: issueFormToken(),
     });
   } catch (err) {
     next(err);
@@ -480,11 +483,20 @@ router.get('/industries', async (req, res, next) => {
       linked: [],
       caseStudy: null,
       jsonLd: buildIndustryJsonLd({ req, industry: null }),
+      formToken: issueFormToken(),
     });
   } catch (err) {
     next(err);
   }
 });
+
+/*
+ * Retired vertical: the fast-food page was written around one client who is no
+ * longer a client, so it was unpublished (see upcomingIndustries). A permanent
+ * redirect hands any search ranking and old links to the industries hub instead
+ * of a 404. Registered before the :slug route so it wins.
+ */
+router.get('/industries/fast-food-restaurants', (req, res) => res.redirect(301, '/industries'));
 
 router.get('/industries/:slug', async (req, res, next) => {
   try {
@@ -510,6 +522,7 @@ router.get('/industries/:slug', async (req, res, next) => {
       // the same client differently.
       caseStudy: resolveCaseStudy(industry, content.work && content.work.cards),
       jsonLd: buildIndustryJsonLd({ req, industry, demos, linked }),
+      formToken: issueFormToken(),
     });
   } catch (err) {
     next(err);
@@ -577,7 +590,7 @@ const SITEMAP_PAGES = [
 
   // The showcase landing gallery (public/showcase/index.html) — a real,
   // Darsh-branded marketing page with its own title/description, linked from
-  // the homepage via views/partials/discover-designs.ejs. Distinct from the
+  // the homepage's "Why Darsh" section and the footer. Distinct from the
   // generated demo sites under /showcase/designs/*, which carry a page-level
   // noindex instead (see the note above).
   // No <lastmod>: it's a checked-in static file, and its mtime is a deploy
@@ -711,7 +724,6 @@ router.get('/sitemap.xml', async (req, res, next) => {
         return { loc: `${origin}${page.path}`, lastmod };
       })
     );
-
     /*
      * <changefreq> and <priority> are omitted on purpose: Google ignores both
      * outright, and with a handful of URLs a relative priority says nothing a

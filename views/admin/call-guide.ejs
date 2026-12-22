@@ -3,7 +3,7 @@
 <div class="app-shell">
   <%- include('_sidebar', { active: 'call-guide', adminEmail }) %>
 
-  <main class="main">
+  <main class="main" id="main">
     <div class="page-head">
       <h1>Client Call Guide</h1>
       <p>Walk through this live on a call. Each step branches based on the last answer, and prices appear as you go. At the end you can attach a structured summary to a new contract.</p>
@@ -17,9 +17,9 @@
       <div class="cg-card form" id="cgCard"><!-- rendered by JS --></div>
 
       <!-- Running selections / prices -->
-      <aside class="cg-side">
-        <h3>Selections</h3>
-        <dl id="cgRunning" class="cg-running"><div class="cg-empty">Answers will appear here as you go.</div></dl>
+      <aside class="cg-side" aria-label="Selections">
+        <h2>Selections</h2>
+        <dl id="cgRunning" class="cg-running"><dt class="cg-empty">Answers will appear here as you go.</dt><dd hidden></dd></dl>
       </aside>
     </div>
 
@@ -312,7 +312,7 @@
 
     runningEl.innerHTML = rows.length
       ? rows.map(([k, v]) => `<div class="cg-run-row"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')
-      : '<div class="cg-empty">Answers will appear here as you go.</div>';
+      : '<dt class="cg-empty">Answers will appear here as you go.</dt><dd hidden></dd>';
   }
 
   /* ------------------------------- Navigation ------------------------------- */

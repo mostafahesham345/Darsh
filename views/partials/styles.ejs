@@ -1,0 +1,8 @@
+<%
+  /* Font and stylesheets for every Darsh page. Local: { sheet } = the area sheet,
+     e.g. '/css/site.css'. asset() (server.js) adds the file's version to the URL,
+     so a changed stylesheet is never paired with old HTML from the browser cache. */
+  var url = (typeof asset === 'function') ? asset : function (p) { return p; };
+%><link rel="preload" href="/fonts/onest.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="<%= url('/css/darsh.css') %>" />
+  <link rel="stylesheet" href="<%= url(sheet) %>" />

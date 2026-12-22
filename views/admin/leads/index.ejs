@@ -3,7 +3,7 @@
 <div class="app-shell">
   <%- include('../_sidebar', { active: 'leads', adminEmail }) %>
 
-  <main class="main">
+  <main class="main" id="main">
     <div class="page-head">
       <h1>Leads</h1>
       <p>Messages submitted through the website contact form.</p>
@@ -15,28 +15,27 @@
     <% if (flash) { %><div class="alert alert-ok"><%= flash %></div><% } %>
 
     <% if (!leads.length) { %>
-      <div class="form" style="text-align:center;padding:56px 28px;">
-        <div style="font-size:2.6rem;margin-bottom:12px;">📥</div>
-        <h2 style="margin:0 0 6px;">No leads yet</h2>
+      <div class="form empty">
+        <h2>No leads yet</h2>
         <p class="hint">When someone fills out the contact form on your website, they'll show up here.</p>
       </div>
     <% } else { %>
       <% function when(iso) { try { return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (_) { return iso || ''; } } %>
       <div style="display:flex;flex-direction:column;gap:14px;">
         <% leads.forEach(function(l) { %>
-          <div class="form" style="padding:20px 22px;<%= l.status === 'new' ? 'border-left:3px solid #f7b500;' : '' %>">
+          <div class="form entry<%= l.status === 'new' ? ' is-new' : '' %>">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
               <div>
                 <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
                   <strong style="font-size:1.08rem;"><%= l.name || '—' %></strong>
                   <% if (l.status === 'new') { %><span class="pill pill-warn">New</span><% } %>
-                  <% if (l.status === 'spam') { %><span class="pill" style="background:#fee2e2;color:#991b1b;" title="<%= l.spamReason || '' %>">Spam filter</span><% } %>
+                  <% if (l.status === 'spam') { %><span class="pill" style="color:var(--danger);" title="<%= l.spamReason || '' %>">Spam filter</span><% } %>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.9rem;">
                   <a href="mailto:<%= l.email %>" style="color:inherit;font-weight:500;"><%= l.email %></a>
                   <% if (l.company) { %><span style="color:var(--line-strong);">·</span><span style="color:var(--muted);"><%= l.company %></span><% } %>
                 </div>
-                <div style="margin-top:6px;font-size:0.8rem;color:var(--muted);"><%= when(l.createdAt) %></div>
+                <div style="margin-top:6px;font-size:.95rem;color:var(--muted);"><%= when(l.createdAt) %></div>
               </div>
               <div style="display:flex;gap:8px;flex-shrink:0;">
                 <a href="mailto:<%= l.email %>?subject=Re: your message to Darsh" class="btn btn-yellow btn-sm">Reply</a>
@@ -50,7 +49,7 @@
                 </form>
               </div>
             </div>
-            <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line, #e5e7eb);white-space:pre-wrap;line-height:1.6;"><%= l.message %></div>
+            <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line);white-space:pre-wrap;line-height:1.6;"><%= l.message %></div>
           </div>
         <% }); %>
       </div>

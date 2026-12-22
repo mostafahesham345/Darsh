@@ -3,8 +3,8 @@
 <div class="app-shell">
   <%- include('../_sidebar', { active: 'quotes', adminEmail }) %>
 
-  <main class="main">
-    <div class="page-head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+  <main class="main" id="main">
+    <div class="page-head with-action">
       <div>
         <h1>Quotes</h1>
         <p>Build a quote from priced sections, then send it straight to the client by email.</p>
@@ -22,10 +22,9 @@
     <% if (typeof mailfailed !== 'undefined' && mailfailed) { %><div class="alert alert-warn">The email could not be sent — check SMTP settings, then use “Send”.</div><% } %>
 
     <% if (!quotes.length) { %>
-      <div class="form" style="text-align:center;padding:56px 28px;">
-        <div style="font-size:2.6rem;margin-bottom:12px;">📝</div>
-        <h2 style="margin:0 0 6px;">No quotes yet</h2>
-        <p class="hint" style="margin-bottom:18px;">Create a quote with sections and pricing, then send it to your client.</p>
+      <div class="form empty">
+        <h2>No quotes yet</h2>
+        <p class="hint">Create a quote with sections and pricing, then send it to your client.</p>
         <a href="/admin/quotes/new" class="btn btn-yellow">+ Create quote</a>
       </div>
     <% } else { %>
@@ -38,7 +37,7 @@
               <th>Issued</th>
               <th style="text-align:right;">Total</th>
               <th>Status</th>
-              <th style="text-align:right;width:300px;">Actions</th>
+              <th style="text-align:right;">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -47,10 +46,10 @@
                  const currency = q.currency || 'USD';
             %>
               <tr>
-                <td><strong><%= q.quoteNumber %></strong><div class="hint" style="font-size:0.8rem;"><%= q.title || 'Project Quote' %></div></td>
+                <td class="nw"><strong><%= q.quoteNumber %></strong><div class="hint" style="font-size:.95rem;"><%= q.title || 'Project Quote' %></div></td>
                 <td><%= q.clientName || '—' %><%= q.clientCompany ? ' — ' + q.clientCompany : '' %></td>
-                <td><%= q.issueDate || '—' %></td>
-                <td style="text-align:right;font-variant-numeric:tabular-nums;"><%= currency %> <%= total.toFixed(2) %></td>
+                <td class="nw"><%= q.issueDate || '—' %></td>
+                <td class="nw" style="text-align:right;font-variant-numeric:tabular-nums;"><%= currency %> <%= total.toFixed(2) %></td>
                 <td>
                   <% if (q.status === 'sent') { %>
                     <span class="badge badge-info">Sent</span>
@@ -62,10 +61,10 @@
                   <div style="display:flex;flex-wrap:nowrap;gap:6px;align-items:center;justify-content:flex-end;">
                     <a href="/admin/quotes/<%= q.id %>/edit" class="btn btn-ghost btn-sm">Edit</a>
                     <form method="post" action="/admin/quotes/<%= q.id %>/send" style="margin:0;" onsubmit="return confirm('Send this quote to <%= q.clientEmail || 'the client' %>?');">
-                      <button type="submit" class="btn btn-yellow btn-sm" <%= q.clientEmail ? '' : 'disabled title=\"No client email on this quote\"' %>><%= q.status === 'sent' ? 'Resend' : 'Send to client' %></button>
+                      <button type="submit" class="btn btn-yellow btn-sm" <%- q.clientEmail ? '' : 'disabled title="No client email on this quote"' %>><%= q.status === 'sent' ? 'Resend' : 'Send to client' %></button>
                     </form>
                     <form method="post" action="/admin/quotes/<%= q.id %>/delete" style="margin:0;" onsubmit="return confirm('Delete this quote permanently?');">
-                      <button type="submit" class="btn btn-danger btn-sm">×</button>
+                      <button type="submit" class="btn btn-danger btn-sm" aria-label="Delete" title="Delete">×</button>
                     </form>
                   </div>
                 </td>

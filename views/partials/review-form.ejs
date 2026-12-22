@@ -1,0 +1,31 @@
+<%# The review form, on the homepage and on /review. Locals: { roleLabel, rolePlaceholder }.
+    Scripts find it by #reviewForm, #reviewSubmit, #reviewStatus and [data-err]. %>
+<form class="review-form glass" id="reviewForm" method="post" action="/reviews" novalidate>
+  <div class="field full">
+    <span class="field-label" id="rv-rating">Your rating</span>
+    <div class="star-input" role="radiogroup" aria-labelledby="rv-rating">
+      <% [5, 4, 3, 2, 1].forEach(function (n) { %><input type="radio" id="star<%= n %>" name="rating" value="<%= n %>" aria-label="<%= n %> star<%= n === 1 ? '' : 's' %>" /><label for="star<%= n %>" title="<%= n %> star<%= n === 1 ? '' : 's' %>">★</label> <% }); %>
+    </div>
+    <span class="field-err" data-err="rating"></span>
+  </div>
+  <div class="field">
+    <label for="rv-name">Name</label>
+    <input id="rv-name" name="name" type="text" placeholder="Jane Doe" autocomplete="name" required />
+    <span class="field-err" data-err="name"></span>
+  </div>
+  <div class="field">
+    <label for="rv-role"><%= roleLabel %></label>
+    <input id="rv-role" name="role" type="text" placeholder="<%= rolePlaceholder %>" autocomplete="organization" />
+  </div>
+  <div class="field full">
+    <label for="rv-text">Your review</label>
+    <textarea id="rv-text" name="text" rows="4" placeholder="What was it like working with us?" required></textarea>
+    <span class="field-err" data-err="text"></span>
+  </div>
+  <div class="hp-field" aria-hidden="true">
+    <label for="rv-website">Website</label>
+    <input id="rv-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+  <button type="submit" class="btn btn-yellow" id="reviewSubmit"><span class="btn-label">Submit review</span></button>
+  <p class="contact-status" id="reviewStatus" role="status" aria-live="polite"></p>
+</form>

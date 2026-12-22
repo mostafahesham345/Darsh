@@ -1,0 +1,29 @@
+<%# The Darsh mark as live vector parts, traced from public/images/Logo.png (same 500px grid).
+    Loose dots, links and the D are separate so they can move. Without CSS or JS it is simply the logo. %>
+<div class="hero-logo" id="heroLogo" aria-hidden="true">
+  <svg viewBox="50 80 392 336" focusable="false">
+    <defs>
+      <linearGradient id="hl-g" gradientUnits="userSpaceOnUse" x1="180" y1="120" x2="330" y2="420"><stop offset=".3" stop-color="#f7e27e"/><stop offset="1" stop-color="#f8faff"/></linearGradient>
+      <linearGradient id="hl-s" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="90" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <path id="hl-d" pathLength="1" d="M229 132.6H293.4A131.8 131.8 0 0 1 293.4 396.2H134V203.5L145.3 203.5L200.6 258.8H209.6V321H292.8A56.6 56.6 0 0 0 292.8 207.9H278.4V199L221.5 154.5Z"/>
+      <clipPath id="hl-c"><use href="#hl-d"/></clipPath>
+    </defs>
+    <g class="hl-links" fill="none" stroke="url(#hl-g)" stroke-width="9.2">
+      <path pathLength="1" d="M85 149.9L140 205"/><path pathLength="1" d="M85 149.9L149 178.2"/><path pathLength="1" d="M132 168.6L183 146.5"/><path pathLength="1" d="M187.5 154.2L166 175.8"/><path pathLength="1" d="M151 190.6L136.8 204.8"/><path pathLength="1" d="M170 187.8L205 203"/><path pathLength="1" d="M205.1 159V260"/><path pathLength="1" d="M204 203.5H280"/>
+    </g>
+    <use class="hl-line" href="#hl-d"/>
+    <use class="hl-body" href="#hl-d" fill="url(#hl-g)"/>
+    <g clip-path="url(#hl-c)"><rect class="hl-sheen" x="0" y="90" width="90" height="340" fill="url(#hl-s)"/></g>
+    <g class="hl-pulse" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round">
+      <path pathLength="1" d="M85 149.9L149 178.2"/><path pathLength="1" d="M170 187.8L205 203H290"/><path pathLength="1" d="M85 149.9L137.5 202.5"/>
+    </g>
+    <g class="hl-nodes">
+      <circle cx="85" cy="149.9" r="15" fill="#f7e27e"/>
+      <circle cx="204.8" cy="136.9" r="19.5" fill="none" stroke="#f7e27e" stroke-width="10"/>
+      <circle cx="159" cy="182.9" r="9.3" fill="none" stroke="#f7e27e" stroke-width="7.8"/>
+    </g>
+    <g class="hl-loose" fill="#f7e27e">
+      <g><circle cx="97.8" cy="103.4" r="4.3"/></g><g><circle cx="119.5" cy="129.6" r="10.4"/></g><g><circle cx="154.5" cy="130.1" r="6.5"/></g>
+    </g>
+  </svg>
+</div>

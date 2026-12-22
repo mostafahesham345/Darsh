@@ -102,7 +102,7 @@ router.get('/', requireClient, async (req, res, next) => {
 router.get('/invoices/:id/download', requireClient, async (req, res, next) => {
   try {
     const invoice = await getInvoice(req.params.id);
-    if (!invoice || invoice.clientId !== req.session.client.id) return res.status(404).send('Not found');
+    if (!invoice || invoice.clientId !== req.session.client.id) return next();
     const isPaid = invoice.status === 'paid';
     const pdf = await generateInvoicePdf(invoice, { markPaid: isPaid });
     res.setHeader('Content-Type', 'application/pdf');
@@ -114,7 +114,7 @@ router.get('/invoices/:id/download', requireClient, async (req, res, next) => {
 router.get('/contracts/:id', requireClient, async (req, res, next) => {
   try {
     const contract = await getContract(req.params.id);
-    if (!contract || contract.clientId !== req.session.client.id) return res.status(404).send('Not found');
+    if (!contract || contract.clientId !== req.session.client.id) return next();
     res.render('portal/contract', {
       client: req.session.client,
       contract,
@@ -127,7 +127,7 @@ router.get('/contracts/:id', requireClient, async (req, res, next) => {
 router.post('/contracts/:id/sign', requireClient, async (req, res, next) => {
   try {
     const contract = await getContract(req.params.id);
-    if (!contract || contract.clientId !== req.session.client.id) return res.status(404).send('Not found');
+    if (!contract || contract.clientId !== req.session.client.id) return next();
     if (contract.status === 'signed') return res.redirect(`/portal/contracts/${contract.id}`);
 
     const first = (req.body?.firstName || '').trim();
@@ -144,7 +144,7 @@ router.post('/contracts/:id/sign', requireClient, async (req, res, next) => {
 router.get('/contracts/:id/download', requireClient, async (req, res, next) => {
   try {
     const contract = await getContract(req.params.id);
-    if (!contract || contract.clientId !== req.session.client.id) return res.status(404).send('Not found');
+    if (!contract || contract.clientId !== req.session.client.id) return next();
     const pdf = await generateContractPdf(contract);
     const safeName = (contract.clientName || 'contract').replace(/[^a-z0-9]+/gi, '_');
     res.setHeader('Content-Type', 'application/pdf');

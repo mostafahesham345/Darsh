@@ -1,41 +1,58 @@
 <%
-  function fHref(h) { return (!home && h && h.charAt(0) === '#') ? '/' + h : h; }
-
   /*
-   * The footer is on every page, so it is the cheapest sitewide link to the
-   * services hub at /services — that is how the standalone service pages get
-   * crawled and how link authority reaches them.
+   * Site footer, on every public page. Locals: { content, home, brandName? }.
    *
-   * Appended rather than hardcoded into lib/defaults.js so the CMS stays the
-   * source of truth for the rest of the row, and skipped entirely if an editor
-   * has already added a /services link, so the two can't duplicate. Note the
-   * existing "Services" entry points at the #services anchor on the homepage,
-   * which is a different destination — hence the distinct label.
+   * It is the cheapest sitewide link to every service and industry page, which is
+   * how crawlers find them and how link authority reaches them, so the lists come
+   * straight from lib/services-data.js and lib/industries-data.js (navServices and
+   * navIndustries, set on app.locals in server.js).
+   *
+   * The Company column is the CMS footer links, plus any header link the footer
+   * does not have yet: narrow headers show only four links, and nothing should be
+   * reachable from the menu alone.
    */
-  var footerLinks = (content.footer.links || []).slice();
-  var hasServicesLink = footerLinks.some(function (l) {
-    return l && typeof l.href === 'string' && /^\/services(\/|$)/.test(l.href.trim());
+  function fHref(h) { return (!home && h && h.charAt(0) === '#') ? '/' + h : h; }
+  var ft = content.footer || { fields: {}, images: {}, links: [] };
+  var ftFields = ft.fields || {};
+  var ftLogo = (ft.images && ft.images.logo && ft.images.logo.url) || '/images/Logo.webp';
+  var ftServices = (typeof navServices !== 'undefined' && navServices) || [];
+  var ftIndustries = (typeof navIndustries !== 'undefined' && navIndustries) || [];
+  var seen = { '/services': 1, '/industries': 1 };
+  var ftLinks = (ft.links || []).filter(function (l) { return l && l.label && l.href; });
+  ftLinks.forEach(function (l) { seen[l.href.trim().toLowerCase()] = 1; });
+  ((content.nav && content.nav.links) || []).forEach(function (l) {
+    if (!l || !l.label || !l.href || seen[l.href.trim().toLowerCase()]) return;
+    seen[l.href.trim().toLowerCase()] = 1;
+    ftLinks.push(l);
   });
-  if (!hasServicesLink) footerLinks.push({ label: 'All services', href: '/services' });
+  var tel = ((typeof seo !== 'undefined' && seo && seo.phoneParts) ? seo.phoneParts() : null);
 %>
-<footer class="footer">
-  <div class="container footer-inner">
-    <div class="footer-brand">
-      <img src="<%= content.footer.images.logo.url %>" alt="" aria-hidden="true" width="<%= content.footer.images.logo.width || 500 %>" height="<%= content.footer.images.logo.height || 500 %>" loading="lazy" decoding="async" />
-      <div>
-        <div class="footer-brand-name" data-cms="footer.fields.brandName"><%= content.footer.fields.brandName %></div>
-        <div class="footer-brand-sub" data-cms="footer.fields.brandTagline"><%= content.footer.fields.brandTagline %></div>
-      </div>
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <img src="<%= ftLogo %>" alt="" width="52" height="52" loading="lazy" decoding="async" />
+      <strong data-cms="footer.fields.brandName"><%= ftFields.brandName || 'Darsh' %></strong>
+      <span data-cms="footer.fields.brandTagline"><%= ftFields.brandTagline %></span>
+      <% if (tel) { %><a href="<%= tel.href %>"><%= tel.display %></a><% } %>
     </div>
-
-    <nav class="footer-links">
-      <% footerLinks.forEach(function(link) { %>
-        <a href="<%= fHref(link.href) %>"><%= link.label %></a>
-      <% }); %>
+    <nav aria-label="Services">
+      <h3>Services</h3>
+      <% ftServices.slice(0, 6).forEach(function (s) { %><a href="/services/<%= s.slug %>"><%= s.title %></a><% }); %>
+      <a href="/services">All services</a>
     </nav>
-
-    <div class="footer-meta">
-      © <span id="year"><%= content.meta.fields.year %></span> <%= content.footer.fields.copyright %>
-    </div>
+    <nav aria-label="Industries">
+      <h3>Industries</h3>
+      <% ftIndustries.forEach(function (ind) { %><a href="/industries/<%= ind.slug %>"><%= ind.name %></a><% }); %>
+      <a href="/industries">All industries</a>
+    </nav>
+    <nav aria-label="Company">
+      <h3>Company</h3>
+      <% ftLinks.forEach(function (link) { %><a href="<%= fHref(link.href) %>"><%= link.label %></a><% }); %>
+      <a href="/showcase/">Design showcase</a>
+    </nav>
+  </div>
+  <div class="wrap foot-base">
+    <span>© <span id="year"><%= content.meta.fields.year %></span> <%= ftFields.copyright %></span>
+    <span>Fishers, Indiana</span>
   </div>
 </footer>

@@ -3,8 +3,8 @@
 <div class="app-shell">
   <%- include('../_sidebar', { active: 'invoices', adminEmail }) %>
 
-  <main class="main">
-    <div class="page-head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+  <main class="main" id="main">
+    <div class="page-head with-action">
       <div>
         <h1>Invoices</h1>
         <p>Create invoices, email the client, track payment, and send receipts — all in one place.</p>
@@ -21,10 +21,9 @@
     <% if (flash) { %><div class="alert <%= (typeof flashWarn !== 'undefined' && flashWarn) ? 'alert-warn' : 'alert-ok' %>"><%= flash %></div><% } %>
 
     <% if (!invoices.length) { %>
-      <div class="form" style="text-align:center;padding:56px 28px;">
-        <div style="font-size:2.6rem;margin-bottom:12px;">🧾</div>
-        <h2 style="margin:0 0 6px;">No invoices yet</h2>
-        <p class="hint" style="margin-bottom:18px;">Create an invoice to send your first bill and receipt via email.</p>
+      <div class="form empty">
+        <h2>No invoices yet</h2>
+        <p class="hint">Create an invoice to send your first bill and receipt via email.</p>
         <a href="/admin/invoices/new" class="btn btn-yellow">+ Create invoice</a>
       </div>
     <% } else { %>
@@ -38,7 +37,7 @@
               <th>Due</th>
               <th style="text-align:right;">Total</th>
               <th>Status</th>
-              <th style="text-align:right;width:320px;">Actions</th>
+              <th style="text-align:right;">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -47,11 +46,11 @@
                  const currency = inv.currency || 'USD';
             %>
               <tr>
-                <td><strong><%= inv.invoiceNumber %></strong></td>
+                <td class="nw"><strong><%= inv.invoiceNumber %></strong></td>
                 <td><%= inv.clientName %><%= inv.clientCompany ? ' — ' + inv.clientCompany : '' %></td>
-                <td><%= inv.issueDate || '—' %></td>
-                <td><%= inv.dueDate || '—' %></td>
-                <td style="text-align:right;font-variant-numeric:tabular-nums;"><%= currency %> <%= total.toFixed(2) %></td>
+                <td class="nw"><%= inv.issueDate || '—' %></td>
+                <td class="nw"><%= inv.dueDate || '—' %></td>
+                <td class="nw" style="text-align:right;font-variant-numeric:tabular-nums;"><%= currency %> <%= total.toFixed(2) %></td>
                 <td>
                   <% if (inv.status === 'paid') { %>
                     <span class="badge badge-ok">Paid</span>
@@ -61,14 +60,14 @@
                     <span class="badge badge-muted">Draft</span>
                   <% } %>
                   <% if (inv.viaIngenium) { %>
-                    <span class="badge" style="background:#eef2ff;color:#3730a3;">Ingenium</span>
+                    <span class="badge">Ingenium</span>
                   <% } %>
                 </td>
                 <td>
                   <div style="display:flex;flex-wrap:nowrap;gap:6px;align-items:center;justify-content:flex-end;">
                     <a href="/admin/invoices/<%= inv.id %>/edit" class="btn btn-ghost btn-sm">Edit</a>
                     <form method="post" action="/admin/invoices/<%= inv.id %>/ingenium" style="margin:0;" title="Toggle whether this invoice is billed through Ingenium (excluded from tax estimate)">
-                      <button type="submit" class="btn btn-ghost btn-sm"><%= inv.viaIngenium ? '✓ Ingenium' : 'Ingenium' %></button>
+                      <button type="submit" class="btn btn-ghost btn-sm"><%= inv.viaIngenium ? 'Ingenium: yes' : 'Ingenium' %></button>
                     </form>
                     <a href="/admin/invoices/<%= inv.id %>/download" class="btn btn-ghost btn-sm">PDF</a>
                     <form method="post" action="/admin/invoices/<%= inv.id %>/resend" style="margin:0;">
@@ -80,7 +79,7 @@
                       </form>
                     <% } %>
                     <form method="post" action="/admin/invoices/<%= inv.id %>/delete" style="margin:0;" onsubmit="return confirm('Delete this invoice permanently?');">
-                      <button type="submit" class="btn btn-danger btn-sm">×</button>
+                      <button type="submit" class="btn btn-danger btn-sm" aria-label="Delete" title="Delete">×</button>
                     </form>
                   </div>
                 </td>

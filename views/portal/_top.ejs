@@ -1,0 +1,9 @@
+<%# Signed-in header. Local: client. %>
+<a class="skip" href="#main">Skip to content</a>
+<header class="portal-top">
+  <a href="/portal" class="brand"><img src="/images/wordmark.webp" alt="Darsh client portal — home" width="125" height="18" /></a>
+  <div class="right">
+    <span class="who"><%= client.name || client.email %></span>
+    <form method="post" action="/portal/logout"><button type="submit" class="btn btn-sm">Sign out</button></form>
+  </div>
+</header>

@@ -32,7 +32,7 @@ const upload = multer({
 });
 
 const VALID_SECTIONS = new Set([
-  'meta', 'nav', 'hero', 'brands', 'services', 'process', 'why', 'work', 'contact', 'footer',
+  'meta', 'nav', 'hero', 'brands', 'services', 'process', 'why', 'work', 'apps', 'contact', 'footer',
 ]);
 
 /* ---------- Auth ---------- */
@@ -266,6 +266,12 @@ function normalizeSubmission(key, body) {
             url: body.images?.favicon?.url || '',
             path: body.images?.favicon?.path || null,
           },
+          // Not edited on this form, but must survive a save: the homepage
+          // reads it for og:image. Posted back as hidden fields by meta.ejs.
+          shareImage: {
+            url: body.images?.shareImage?.url || '/images/Logo.png',
+            path: body.images?.shareImage?.path || null,
+          },
         },
       };
     }
@@ -389,11 +395,33 @@ function normalizeSubmission(key, body) {
           title: c?.title || '',
           description: c?.description || '',
           tags: splitCommas(c?.tagsText || ''),
+          featured: asBool(c?.featured),
           image: {
             url: c?.image?.url || '',
             path: c?.image?.path || null,
           },
         })),
+      };
+    }
+
+    case 'apps': {
+      return {
+        fields: {
+          eyebrow: body.fields?.eyebrow || '',
+          title: body.fields?.title || '',
+          lede: body.fields?.lede || '',
+        },
+        items: toArray(body.items).map((it) => ({
+          title: it?.title || '',
+          description: it?.description || '',
+          tags: splitCommas(it?.tagsText || ''),
+          appStoreUrl: it?.appStoreUrl ? normalizeUrl(it.appStoreUrl) : '',
+          playStoreUrl: it?.playStoreUrl ? normalizeUrl(it.playStoreUrl) : '',
+          // Empty slots are dropped, so the homepage shows only real screenshots.
+          screenshots: toArray(it?.screenshots)
+            .map((sh) => ({ url: sh?.url || '', path: sh?.path || null }))
+            .filter((sh) => sh.url),
+        })).filter((it) => it.title),
       };
     }
 

@@ -3,7 +3,7 @@
 <div class="app-shell">
   <%- include('./_sidebar', { active: 'dashboard', adminEmail, newLeads, pendingReviews }) %>
 
-  <main class="main">
+  <main class="main" id="main">
     <div class="page-head">
       <h1>Dashboard</h1>
       <p>Welcome back. Here's how your website is doing.</p>
@@ -20,10 +20,10 @@
     <% } %>
 
     <div class="stats-grid">
-      <div class="stat-card"<%= newLeads > 0 ? ' style="border-left:3px solid #f7b500;"' : '' %>>
+      <div class="stat-card<%= newLeads > 0 ? ' is-new' : '' %>">
         <div class="label">New leads</div>
         <div class="value"><%= newLeads.toLocaleString() %></div>
-        <div class="sub"><a href="/admin/leads" style="color:inherit;">Unread contact‑form messages →</a></div>
+        <div class="sub"><a href="/admin/leads">Unread contact‑form messages →</a></div>
       </div>
       <div class="stat-card">
         <div class="label">Total visits</div>
@@ -42,13 +42,13 @@
       </div>
       <div class="stat-card">
         <div class="label">Tracking since</div>
-        <div class="value" style="font-size: 1.15rem;"><%= stats.firstSeen ? new Date(stats.firstSeen).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—' %></div>
+        <div class="value" style="font-size:1.3rem;"><%= stats.firstSeen ? new Date(stats.firstSeen).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—' %></div>
         <div class="sub"><%= stats.lastSeen ? 'Last visit: ' + new Date(stats.lastSeen).toLocaleString() : 'No visits yet' %></div>
       </div>
     </div>
 
     <div class="chart-card">
-      <h3>New visitors — past 7 days</h3>
+      <h2>New visitors — past 7 days</h2>
       <% const maxCount = Math.max(1, ...stats.last7.map(d => d.count)); %>
       <div class="bar-chart">
         <% stats.last7.forEach(function(d) { %>
@@ -63,16 +63,16 @@
     </div>
 
     <div class="chart-card">
-      <h3>Quick actions</h3>
-      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-        <a class="btn" href="/admin/leads">📥 Leads</a>
-        <a class="btn" href="/admin/reviews">⭐ Reviews</a>
-        <a class="btn" href="/admin/clients">👥 Clients</a>
-        <a class="btn" href="/admin/contracts">📄 Contracts</a>
-        <a class="btn" href="/admin/invoices">🧾 Invoices</a>
-        <a class="btn" href="/admin/projects">🚀 Projects</a>
-        <a class="btn" href="/admin/content">✏️ Edit website content</a>
-        <a class="btn" href="/" target="_blank">🌐 View live website</a>
+      <h2>Quick actions</h2>
+      <div class="quick">
+        <a class="btn" href="/admin/leads">Leads</a>
+        <a class="btn" href="/admin/reviews">Reviews</a>
+        <a class="btn" href="/admin/clients">Clients</a>
+        <a class="btn" href="/admin/contracts">Contracts</a>
+        <a class="btn" href="/admin/invoices">Invoices</a>
+        <a class="btn" href="/admin/projects">Projects</a>
+        <a class="btn" href="/admin/content">Edit website content</a>
+        <a class="btn" href="/" target="_blank">View live website</a>
       </div>
     </div>
   </main>

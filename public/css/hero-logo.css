@@ -1,0 +1,46 @@
+/* Homepage hero: the Darsh mark on its own. It assembles once, then stays quietly alive.
+   All motion sits inside the reduced-motion query; .rest (hero-logo.js) pauses it off screen. */
+.hero-logo { position: relative; width: 100%; max-width: 540px; margin-inline: auto; perspective: 1100px; }
+.hero-logo::before { content: ''; position: absolute; inset: 4% 0 0 8%; background: radial-gradient(closest-side, rgba(247, 226, 126, .17), rgba(74, 111, 214, .14) 55%, transparent); }
+.hero-logo svg { position: relative; display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 26px 34px rgba(0, 5, 20, .5)); transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.hl-line { fill: none; stroke: #f7e27e; stroke-width: 1.6; opacity: 0; }
+.hl-sheen { transform: translateX(-60px) skewX(-14deg); opacity: 0; }
+.hl-pulse { opacity: 0; }
+.hl-loose { transform: translate(var(--dx, 0px), var(--dy, 0px)); transition: transform .7s cubic-bezier(.2, .8, .2, 1); }
+.hl-nodes circle, .hl-loose circle, .hl-loose > g { transform-box: fill-box; transform-origin: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hl-loose circle, .hl-nodes circle { animation: hl-pop .7s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+  .hl-loose > g:nth-child(1) circle { animation-delay: .05s; }
+  .hl-loose > g:nth-child(2) circle { animation-delay: .14s; }
+  .hl-loose > g:nth-child(3) circle { animation-delay: .23s; }
+  .hl-nodes circle:nth-child(1) { animation-delay: .3s; }
+  .hl-nodes circle:nth-child(3) { animation-delay: .6s; }
+  .hl-nodes circle:nth-child(2) { animation-delay: .72s; }
+  .hl-links path { stroke-dasharray: 1.02 2; animation: hl-draw .55s cubic-bezier(.5, 0, .2, 1) backwards; }
+  .hl-links path:nth-child(-n+2) { animation-delay: .45s; }
+  .hl-links path:nth-child(n+3) { animation-delay: .68s; }
+  .hl-links path:nth-child(n+6) { animation-delay: .9s; }
+  .hl-line { stroke-dasharray: 1.02 2; animation: hl-outline 1.7s .8s cubic-bezier(.45, 0, .2, 1) both; }
+  .hl-body { animation: hl-fill .9s 1.5s ease-out backwards; }
+
+  .hl-loose > g { animation: hl-float 6s 1.2s ease-in-out infinite alternate; }
+  .hl-loose > g:nth-child(1) { --fx: -5px; --fy: -9px; animation-duration: 4.6s; }
+  .hl-loose > g:nth-child(2) { --fx: 4px; --fy: -7px; animation-duration: 5.8s; }
+  .hl-loose > g:nth-child(3) { --fx: 3px; --fy: -10px; animation-duration: 5.1s; }
+  .hl-pulse { opacity: 1; }
+  .hl-pulse path { stroke-dasharray: .16 3; stroke-dashoffset: .2; opacity: 0; animation: hl-run 6s 3s linear infinite; }
+  .hl-pulse path:nth-child(2) { animation-delay: 3.75s; }
+  .hl-pulse path:nth-child(3) { animation-delay: 6s; }
+  .hl-sheen { animation: hl-sheen 6s 4.4s cubic-bezier(.4, 0, .3, 1) infinite; }
+  .hero-logo.rest * { animation-play-state: paused; }
+
+  @keyframes hl-pop { from { transform: scale(0); } }
+  @keyframes hl-draw { from { stroke-dashoffset: 1.02; } to { stroke-dashoffset: 0; } }
+  @keyframes hl-outline { 0% { stroke-dashoffset: 1.02; opacity: 1; } 75% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+  @keyframes hl-fill { from { opacity: 0; } }
+  @keyframes hl-float { to { transform: translate(var(--fx), var(--fy)); } }
+  @keyframes hl-run { 0% { stroke-dashoffset: .2; opacity: 0; } 2% { opacity: .95; } 13% { opacity: .95; } 16%, 100% { stroke-dashoffset: -1; opacity: 0; } }
+  @keyframes hl-sheen { 0% { transform: translateX(60px) skewX(-14deg); opacity: 0; } 5% { opacity: 1; } 27% { opacity: 1; } 32%, 100% { transform: translateX(470px) skewX(-14deg); opacity: 0; } }
+}
+@media (max-width: 820px) { .hero-logo { max-width: 380px; } }

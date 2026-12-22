@@ -3,10 +3,10 @@
 <div class="app-shell">
   <%- include('../_sidebar', { active: 'clients', adminEmail }) %>
 
-  <main class="main">
+  <main class="main" id="main">
     <div class="page-head">
       <h1><%= mode === 'new' ? 'New client' : 'Edit client' %></h1>
-      <p><a href="/admin/clients" style="color:var(--muted);">← Back to clients</a></p>
+      <p><a class="back" href="/admin/clients">← Back to clients</a></p>
     </div>
 
     <form method="post" action="<%= mode === 'new' ? '/admin/clients/new' : '/admin/clients/' + client.id + '/edit' %>" class="form">

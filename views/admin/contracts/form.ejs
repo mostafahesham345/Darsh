@@ -4,10 +4,10 @@
 <div class="app-shell">
   <%- include('../_sidebar', { active: 'contracts', adminEmail }) %>
 
-  <main class="main">
+  <main class="main" id="main">
     <div class="page-head">
       <h1><%= isEdit ? 'Edit contract' : 'New contract' %></h1>
-      <p><a href="/admin/contracts" style="color:var(--muted);">← Back to contracts</a> · <%= isEdit ? 'Update the details and save. Re-download the PDF from the list afterwards.' : "Fill in the details, hit generate, and you'll get a polished PDF. A copy is also saved here for later re-download." %></p>
+      <p><a class="back" href="/admin/contracts">← Back to contracts</a> · <%= isEdit ? 'Update the details and save. Re-download the PDF from the list afterwards.' : "Fill in the details, hit generate, and you'll get a polished PDF. A copy is also saved here for later re-download." %></p>
     </div>
 
     <% if (!firebaseReady) { %>
@@ -19,7 +19,7 @@
       <input type="hidden" name="engagement" id="engagement" value="<%= c.engagement ? JSON.stringify(c.engagement).replace(/"/g, '&quot;') : '' %>" />
       <div id="engagementSummary" class="cg-attached" style="<%= c.engagement ? '' : 'display:none;' %>">
         <div class="cg-attached-head">
-          <strong>📋 Call Guide engagement attached</strong>
+          <strong>Call Guide engagement attached</strong>
           <button type="button" class="btn btn-ghost btn-sm" id="engagementClear">Remove</button>
         </div>
         <div id="engagementBody" class="cg-attached-body"></div>

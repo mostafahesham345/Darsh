@@ -4,10 +4,10 @@
 <div class="app-shell">
   <%- include('../_sidebar', { active: 'projects', adminEmail }) %>
 
-  <main class="main">
+  <main class="main" id="main">
     <div class="page-head">
       <h1><%= isEdit ? 'Edit project' : 'New project' %></h1>
-      <p><a href="/admin/projects" style="color:var(--muted);">← Back to projects</a><% if (!isEdit) { %> · The client gets a welcome email when the project is created.<% } else { %> · Editing here doesn't email the client. Use the stage tracker to send updates.<% } %></p>
+      <p><a class="back" href="/admin/projects">← Back to projects</a><% if (!isEdit) { %> · The client gets a welcome email when the project is created.<% } else { %> · Editing here doesn't email the client. Use the stage tracker to send updates.<% } %></p>
     </div>
 
     <form method="post" action="<%= isEdit ? '/admin/projects/' + p.id + '/edit' : '/admin/projects/new' %>" class="form">

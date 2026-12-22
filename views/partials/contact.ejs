@@ -1,0 +1,53 @@
+<%
+  /*
+   * The contact section with its form, on the homepage and every service and
+   * industry page. Locals: { content, title, placeholder, formToken }.
+   *
+   * data-ft carries the anti-spam token (lib/spam.js). It must be present: the
+   * server silently drops messages without it. landing.js copies it into the POST.
+   */
+  var cf = (content.contact && content.contact.fields) || {};
+  var cTel = ((typeof seo !== 'undefined' && seo && seo.phoneParts) ? seo.phoneParts() : null);
+%>
+<section class="section contact-section" id="contact">
+  <%- include('dlines', { id: 'contact', cls: 'dl-left' }) %>
+  <div class="wrap contact">
+    <div class="contact-copy">
+      <% if (cf.eyebrow) { %><p class="eyebrow" data-cms="contact.fields.eyebrow"><%= cf.eyebrow %></p><% } %>
+      <h2 class="fade"<% if (title === cf.title) { %> data-cms="contact.fields.title"<% } %>><%= title %></h2>
+      <% if (cf.lede) { %><p class="lead" data-cms="contact.fields.lede"><%= cf.lede %></p><% } %>
+      <% if (cTel) { %><p class="contact-phone"><a href="<%= cTel.href %>">Or call <%= cTel.display %></a></p><% } %>
+    </div>
+    <div class="contact-panel">
+      <form class="contact-form glass glass-blur" data-light id="contactForm" method="post" action="/contact" data-ft="<%= typeof formToken !== 'undefined' ? formToken : '' %>" novalidate>
+        <div class="field">
+          <label for="cf-name">Name</label>
+          <input id="cf-name" name="name" type="text" placeholder="Jane Doe" autocomplete="name" required />
+          <span class="field-err" data-err="name"></span>
+        </div>
+        <div class="field">
+          <label for="cf-email">Email</label>
+          <input id="cf-email" name="email" type="email" placeholder="jane@company.com" autocomplete="email" required />
+          <span class="field-err" data-err="email"></span>
+        </div>
+        <div class="field full">
+          <label for="cf-company">Company</label>
+          <input id="cf-company" name="company" type="text" placeholder="Acme, Inc." autocomplete="organization" />
+        </div>
+        <div class="field full">
+          <label for="cf-msg">What are you building?</label>
+          <textarea id="cf-msg" name="message" placeholder="<%= placeholder %>" required></textarea>
+          <span class="field-err" data-err="message"></span>
+        </div>
+        <%# Honeypot: hidden from people, catches bots. %>
+        <div class="hp-field" aria-hidden="true">
+          <label for="cf-website">Website</label>
+          <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <button type="submit" class="btn btn-yellow" id="contactSubmit"><span class="btn-label"><%= cf.submitLabel || 'Send message' %></span></button>
+        <p class="contact-status" id="contactStatus" role="status" aria-live="polite"></p>
+        <% if (cTel) { %><noscript><p class="full">This form needs JavaScript. You can also call us on <%= cTel.display %>.</p></noscript><% } %>
+      </form>
+    </div>
+  </div>
+</section>

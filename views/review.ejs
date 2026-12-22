@@ -43,80 +43,28 @@
   <meta name="twitter:image" content="<%= shareImage %>" />
   <meta name="twitter:image:alt" content="<%= businessName %> logo" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
-    rel="stylesheet"
-  />
-  <link rel="stylesheet" href="/css/landing.css" />
-  <style>
-    body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 32px 16px; }
-    .review-page-wrap { width: 100%; max-width: 560px; }
-    .review-brand { text-align: center; margin-bottom: 22px; }
-    .review-brand img { height: 56px; width: auto; }
-    .thank-you { text-align: center; padding: 24px 8px; }
-    .thank-you .check { font-size: 3rem; line-height: 1; margin-bottom: 12px; }
-    .thank-you h2 { font-family: 'Space Grotesk', sans-serif; margin: 0 0 10px; }
-    .thank-you p { color: var(--muted, #6b7280); line-height: 1.6; margin: 0; }
-  </style>
+  <meta name="theme-color" content="#07162f" />
+  <%- include('partials/styles', { sheet: '/css/site.css' }) %>
 </head>
-<body>
-  <div class="review-page-wrap">
-    <div class="review-brand">
-      <img src="/images/LogoDark.png" alt="<%= businessName %> logo" decoding="async" />
+<body class="solo">
+  <main>
+    <%- include('partials/dlines', { id: 'review', cls: 'dl-right' }) %>
+    <div class="solo-wrap">
+    <a class="solo-logo" href="/"><img src="/images/wordmark.webp" alt="<%= businessName %> logo" width="132" height="19" decoding="async" /></a>
+
+    <div id="reviewCard">
+      <p class="eyebrow">Leave a review</p>
+      <h1 class="fade">How was your experience?</h1>
+      <p class="lead">Your honest feedback means a lot. It only takes a minute.</p>
+      <%- include('partials/review-form', { roleLabel: 'Company / role (optional)', rolePlaceholder: 'Owner, Acme Inc.' }) %>
     </div>
 
-    <div class="review-form-card" id="reviewCard">
-      <span class="eyebrow">Leave a review</span>
-      <h2>How was your experience?</h2>
-      <p class="lede" style="margin-top:8px;">Your honest feedback means a lot. It only takes a minute.</p>
-
-      <form class="review-form" id="reviewForm" method="post" action="/reviews" novalidate>
-        <div class="field">
-          <label>Your rating</label>
-          <div class="star-input">
-            <input type="radio" id="star5" name="rating" value="5" /><label for="star5" title="5 stars">★</label>
-            <input type="radio" id="star4" name="rating" value="4" /><label for="star4" title="4 stars">★</label>
-            <input type="radio" id="star3" name="rating" value="3" /><label for="star3" title="3 stars">★</label>
-            <input type="radio" id="star2" name="rating" value="2" /><label for="star2" title="2 stars">★</label>
-            <input type="radio" id="star1" name="rating" value="1" /><label for="star1" title="1 star">★</label>
-          </div>
-          <span class="field-err" data-err="rating"></span>
-        </div>
-        <div class="contact-row">
-          <div class="field">
-            <label for="rv-name">Name</label>
-            <input id="rv-name" name="name" type="text" placeholder="Jane Doe" required />
-            <span class="field-err" data-err="name"></span>
-          </div>
-          <div class="field">
-            <label for="rv-role">Company / role <span style="opacity:.6;">(optional)</span></label>
-            <input id="rv-role" name="role" type="text" placeholder="Owner, Acme Inc." />
-          </div>
-        </div>
-        <div class="field">
-          <label for="rv-text">Your review</label>
-          <textarea id="rv-text" name="text" placeholder="What was it like working with us?" required></textarea>
-          <span class="field-err" data-err="text"></span>
-        </div>
-        <div class="hp-field" aria-hidden="true">
-          <label for="rv-website">Website</label>
-          <input id="rv-website" name="website" type="text" tabindex="-1" autocomplete="off" />
-        </div>
-        <button type="submit" class="btn btn-dark btn-glow btn-block" id="reviewSubmit">
-          <span class="btn-label">Submit review</span>
-        </button>
-        <p class="contact-status" id="reviewStatus" role="status" aria-live="polite"></p>
-      </form>
+    <div class="thanks glass" id="thankYou" tabindex="-1" hidden>
+      <h2 class="fade">Thank you!</h2>
+      <p>Your review has been received. We really appreciate you taking the time. <span id="closeHint"></span></p>
     </div>
-
-    <div class="review-form-card thank-you" id="thankYou" style="display:none;">
-      <div class="check">✓</div>
-      <h2>Thank you!</h2>
-      <p>Your review has been received. We really appreciate you taking the time.<br /><span id="closeHint"></span></p>
     </div>
-  </div>
+  </main>
 
   <script>
     (function () {
@@ -157,9 +105,10 @@
           });
           var json = await res.json().catch(function () { return {}; });
           if (res.ok && json.ok) {
-            card.style.display = 'none';
-            thankYou.style.display = 'block';
+            card.hidden = true;
+            thankYou.hidden = false;
             closeHint.textContent = 'You can close this tab now.';
+            thankYou.focus();
             return;
           }
           if (json.errors) {

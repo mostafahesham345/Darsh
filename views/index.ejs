@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <script>document.documentElement.classList.add('js');</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a1f44" />
+  <meta name="theme-color" content="#07162f" />
   <title><%= content.meta.fields.title %></title>
   <meta name="description" content="<%= content.meta.fields.description %>" />
   <%
@@ -113,489 +113,300 @@
   </script>
   <% } %>
 
-  <!-- Largest visible element on the page — fetch it as early as possible. -->
-  <link rel="preload" as="image" href="/images/BackgroundPic.webp" fetchpriority="high" />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
-    rel="stylesheet"
-  />
-
-  <link rel="stylesheet" href="/css/landing.css" />
-
-  <!--
-    Two small additions that belong with this change: the internal-link row
-    under the services grid, and the visible rating line that backs the
-    AggregateRating markup. Scoped here rather than in public/css/landing.css
-    because that file is being edited elsewhere this session — move these into
-    it (next to the SERVICES SHOWCASE / REVIEWS blocks) when things settle.
-  -->
-  <style>
-    .svc-links {
-      display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
-      gap: 8px; margin-top: 36px;
-    }
-    .svc-links__label {
-      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em;
-      text-transform: uppercase; color: var(--ink-mute); margin-right: 4px;
-    }
-    .svc-links a {
-      font-size: 0.86rem; font-weight: 600; color: var(--ink);
-      background: #fff; border: 1px solid var(--line-strong); border-radius: 99px;
-      padding: 7px 14px; line-height: 1.2;
-      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s var(--easing);
-    }
-    .svc-links a:hover { background: var(--navy); color: var(--soft); border-color: var(--navy); transform: translateY(-1px); }
-    .svc-links a.svc-links__all { background: var(--navy); color: var(--soft); border-color: var(--navy); }
-    .svc-links a.svc-links__all:hover { background: var(--navy-2); border-color: var(--navy-2); }
-    @media (max-width: 600px) { .svc-links a { font-size: 0.8rem; padding: 6px 12px; } }
-
-    .reviews-aggregate {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
-      gap: 10px; margin-top: 18px; font-size: 0.95rem; color: var(--ink-soft);
-    }
-    .reviews-aggregate .review-stars { font-size: 1rem; }
-    .reviews-aggregate strong { color: var(--ink); font-size: 1.05rem; }
-  </style>
+  <%- include('partials/styles', { sheet: '/css/site.css' }) %>
+  <link rel="stylesheet" href="<%= typeof asset === 'function' ? asset('/css/hero-logo.css') : '/css/hero-logo.css' %>" />
 </head>
 <body>
+<%
+  /* ===========================================================================
+     Homepage. Styles: public/css/darsh.css (design system) + public/css/site.css.
 
-  <div class="cursor-glow" aria-hidden="true"></div>
+     Every piece of copy below comes from the CMS (Admin → Website Content),
+     except two lists that come from the page data files, because each item is
+     a real page on the site:
+       - the services list   → lib/services-data.js   (/services/<slug>)
+       - the industries list → lib/industries-data.js (/industries/<slug>, footer)
 
-  <!-- NAV -->
-  <%- include('partials/nav', { content, home: true }) %>
+     Section ids (#top, #brands, #work, #services, #process, #why, #reviews,
+     #contact) are kept stable: the CMS nav links point at them.
+     ========================================================================= */
 
-  <%
-    var brandLogos = (content.brands && Array.isArray(content.brands.items))
-      ? content.brands.items.filter(function (b) { return b && b.image && b.image.url; })
-      : [];
-  %>
+  var hero = content.hero || { fields: {}, links: {}, kpis: [] };
+  var work = content.work || { fields: {}, cards: [] };
+  var svc = (content.services && content.services.fields) || {};
+  var proc = content.process || { fields: {}, steps: [] };
+  var why = content.why || { fields: {}, points: [] };
 
-  <!-- HERO -->
-  <section class="hero" id="top">
-    <div class="hero-bg" style="background-image: url('/images/BackgroundPic.webp');"></div>
-    <div class="hero-bg-veil"></div>
-    <div class="hero-bg-grid"></div>
+  var brandLogos = (content.brands && Array.isArray(content.brands.items))
+    ? content.brands.items.filter(function (b) { return b && b.image && b.image.url; })
+    : [];
 
-    <span class="blob blob-1" aria-hidden="true"></span>
-    <span class="blob blob-2" aria-hidden="true"></span>
-    <span class="blob blob-3" aria-hidden="true"></span>
+  /* ---- Work cards ---- */
+  function normalizeUrl(u) {
+    var s = (u || '').trim();
+    if (!s) return '';
+    return /^https?:\/\//i.test(s) ? s : 'https://' + s.replace(/^\/+/, '');
+  }
+  function hostKey(u) {
+    try { return new URL(normalizeUrl(u)).host.replace(/^www\./i, '').toLowerCase(); }
+    catch (_) { return ''; }
+  }
+  /*
+   * Locally captured 1280x800 WebP screenshots, keyed by bare hostname. The
+   * live CMS cards carry no uploaded image, so this map is what keeps the page
+   * fast. An uploaded image on the card always wins.
+   */
+  var LOCAL_SHOTS = {
+    'najah7.com': '/images/work-najah7.webp',
+    'yafagoldencoffeeusa.com': '/images/work-yafa.webp',
+    'infinitecomfortllc.com': '/images/work-infinite.webp',
+    'yasin-studios.com': '/images/work-yasin.webp',
+    'ingeniumpros.com': '/images/work-ingeniumpros.webp',
+    'bilisanqawmihi.onrender.com': '/images/work-bilisan.webp',
+  };
+  /*
+   * Image for a card: the uploaded one, else a local capture, else nothing —
+   * the card then shows a styled title tile. (The old Microlink screenshot
+   * fallback is gone: it was slow, rate-limited, and failed for app-store
+   * links, which a card can now hold.)
+   */
+  function cardImage(card) {
+    if (card.image && card.image.url) return card.image.url;
+    return LOCAL_SHOTS[hostKey(card.url)] || '';
+  }
+  // Small copies for phones (scripts/make-images.mjs).
+  function srcset(src) {
+    return /^\/images\/work-[\w-]+\.webp$/.test(src) ? src.replace(/\.webp$/, '-640.webp') + ' 640w, ' + src + ' 1280w' : '';
+  }
+  // A card whose URL is an App Store / Play link is still shown, just without
+  // a host-matched screenshot.
+  var workCards = (work.cards || []).filter(function (c) { return c && c.title; });
+  var featIdx = workCards.findIndex(function (c) { return c.featured; });
+  if (featIdx > 0) workCards.unshift(workCards.splice(featIdx, 1)[0]);
+%>
+  <%- include('partials/nav', { content: content, home: true, brandName: brandName }) %>
 
-    <div class="hero-inner">
-      <span class="hero-badge reveal" data-cms="hero.fields.badge">
-        <span class="hero-badge-dot"></span>
-        <%= content.hero.fields.badge %>
-      </span>
-
-      <h1 class="hero-title reveal">
-        <span data-cms="hero.fields.titleLine1"><%= content.hero.fields.titleLine1 %></span>
-        <br />
-        <span data-cms="hero.fields.titleLine2"><%= content.hero.fields.titleLine2 %></span>
-        <span class="hero-title-grad" data-cms="hero.fields.titleAccent"><%= content.hero.fields.titleAccent %></span><span data-cms="hero.fields.titleSuffix"><%= content.hero.fields.titleSuffix %></span>
-      </h1>
-
-      <p class="hero-sub reveal" data-cms="hero.fields.sub">
-        <%= content.hero.fields.sub %>
-      </p>
-
-      <div class="hero-cta reveal">
-        <a href="<%= content.hero.links.primaryCta.href %>" class="btn btn-primary btn-glow">
-          <span data-cms="hero.links.primaryCta.label"><%= content.hero.links.primaryCta.label %></span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-        </a>
-        <a href="<%= content.hero.links.secondaryCta.href %>" class="btn btn-ghost" data-cms="hero.links.secondaryCta.label">
-          <%= content.hero.links.secondaryCta.label %>
-        </a>
-      </div>
-
-      <div class="hero-kpis reveal">
-        <% (content.hero.kpis || []).forEach(function(kpi, idx) { %>
-          <% if (idx > 0) { %><div class="kpi-sep"></div><% } %>
-          <div class="kpi">
-            <%# Rendered at its final value so the number is real with JS off; landing.js overwrites it on the first animation frame and counts up from 0. %>
-            <div class="kpi-value" data-count="<%= kpi.value %>"<% if (kpi.suffix) { %> data-suffix="<%= kpi.suffix %>"<% } %>><%= kpi.value %><%= kpi.suffix || '' %></div>
-            <div class="kpi-label"><%= kpi.label %></div>
-          </div>
-        <% }); %>
-      </div>
-
-      <% if (brandLogos.length) { %>
-      <div class="hero-brands reveal" id="brands">
-        <span class="hero-brands__label"><%= (content.brands.fields && content.brands.fields.title) || 'Trusted by' %></span>
-        <div class="hero-brands__marquee">
-          <div class="hero-brands__group">
-            <% brandLogos.forEach(function(b) { %><span class="hero-brand"><img src="<%= b.image.url %>" alt="<%= b.name ? b.name + ' logo' : '' %>" width="<%= b.image.width || 156 %>" height="<%= b.image.height || 92 %>" loading="lazy" decoding="async" /></span><% }); %>
-          </div>
-          <div class="hero-brands__group" aria-hidden="true">
-            <% brandLogos.forEach(function(b) { %><span class="hero-brand"><img src="<%= b.image.url %>" alt="" width="<%= b.image.width || 156 %>" height="<%= b.image.height || 92 %>" loading="lazy" decoding="async" /></span><% }); %>
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <% if (hero.fields.badge) { %><p class="eyebrow" data-cms="hero.fields.badge"><%= hero.fields.badge %></p><% } %>
+          <h1 class="fade">
+            <span data-cms="hero.fields.titleLine1"><%= hero.fields.titleLine1 %></span>
+            <span data-cms="hero.fields.titleLine2"><%= hero.fields.titleLine2 %></span>
+            <span data-cms="hero.fields.titleAccent"><%= hero.fields.titleAccent %></span><span data-cms="hero.fields.titleSuffix"><%= hero.fields.titleSuffix %></span>
+          </h1>
+          <p class="lead" data-cms="hero.fields.sub"><%= hero.fields.sub %></p>
+          <div class="acts">
+            <% if (hero.links && hero.links.primaryCta && hero.links.primaryCta.label) { %>
+              <a href="<%= hero.links.primaryCta.href %>" class="btn btn-yellow"><%= hero.links.primaryCta.label %></a>
+            <% } %>
+            <% if (hero.links && hero.links.secondaryCta && hero.links.secondaryCta.label) { %>
+              <a href="<%= hero.links.secondaryCta.href %>" class="btn"><%= hero.links.secondaryCta.label %></a>
+            <% } %>
           </div>
         </div>
+        <%- include('partials/hero-logo') %>
       </div>
-      <% } %>
-    </div>
+    </section>
 
-  </section>
-
-  <!-- WHAT WE DO (services) -->
-  <section class="section section-yellow" id="services">
-    <div class="container">
-      <div class="section-head reveal">
-        <span class="eyebrow"><%= servicesMeta.eyebrow %></span>
-        <h2><%= servicesMeta.title %></h2>
-        <p class="lede"><%= servicesMeta.lede %></p>
+    <% if (brandLogos.length) { %>
+    <!-- BRANDS -->
+    <section class="brands" id="brands" aria-label="<%= (content.brands.fields && content.brands.fields.title) || 'Brands we worked with' %>">
+      <div class="wrap brands-row">
+        <p><%= (content.brands.fields && content.brands.fields.title) || 'Brands we worked with' %></p>
+        <div class="brands-logos">
+          <% brandLogos.forEach(function (b) { %>
+            <img src="<%= b.image.url %>" alt="<%= b.name ? b.name + ' logo' : '' %>" width="60" height="60" loading="lazy" decoding="async" />
+          <% }); %>
+        </div>
       </div>
+    </section>
+    <% } %>
 
-      <%- include('partials/services-grid', { services }) %>
-
-      <%
-        /*
-         * Internal links to the standalone service pages.
-         *
-         * These sit next to the grid rather than inside the cards because the
-         * card markup lives in views/partials/services-grid.ejs, which is
-         * shared with the /services page and is being edited elsewhere this
-         * session — wrapping each card in an <a> from here would collide (and
-         * risk nesting anchors if that partial gains its own links).
-         * Crawl-wise this does the same job: descriptive anchor text, one link
-         * per published service, plus the hub. Once the partial settles, the
-         * ideal shape is the card title itself linking to /services/<slug> and
-         * this row reducing to the single "All services" link.
-         */
-      %>
-      <% if (linkedServices.length) { %>
-      <nav class="svc-links reveal" aria-label="Service pages">
-        <span class="svc-links__label">Read more:</span>
-        <% linkedServices.forEach(function (s) { %>
-          <a href="/services/<%= s.slug %>"><%= s.title %></a>
-        <% }); %>
-        <a href="/services" class="svc-links__all">All services</a>
-      </nav>
-      <% } %>
-
-      <div class="svc-cta reveal">
-        <a href="#contact" class="btn btn-dark btn-glow">
-          <span>Start a project</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-        </a>
+    <!-- SERVICES -->
+    <section class="section" id="services">
+      <%- include('partials/dlines', { id: 'services', cls: 'dl-right' }) %>
+      <div class="wrap">
+        <% if (svc.eyebrow) { %><p class="eyebrow" data-cms="services.fields.eyebrow"><%= svc.eyebrow %></p><% } %>
+        <h2 class="fade" data-cms="services.fields.title"><%= svc.title || servicesMeta.title %></h2>
+        <p class="lead" data-cms="services.fields.lede"><%= svc.lede || servicesMeta.lede %></p>
+        <div class="glow"><nav class="svc-list glass glass-blur" data-light aria-label="Services list">
+          <% linkedServices.forEach(function (s) { %>
+            <a href="/services/<%= s.slug %>"><%= s.title %> <span class="arr" aria-hidden="true">→</span></a>
+          <% }); %>
+        </nav></div>
+        <p class="acts"><a href="/services" class="btn">All services</a></p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- WHAT WE CAN DO FOR YOU (Why Darsh) -->
-  <%- include('partials/discover-designs') %>
+    <!-- WORK -->
+    <section class="section" id="work">
+      <div class="wrap">
+        <% if (work.fields.eyebrow) { %><p class="eyebrow" data-cms="work.fields.eyebrow"><%= work.fields.eyebrow %></p><% } %>
+        <h2 class="fade" data-cms="work.fields.title"><%= work.fields.title %></h2>
+        <% if (work.fields.lede) { %><p class="lead" data-cms="work.fields.lede"><%= work.fields.lede %></p><% } %>
 
-  <!-- PROCESS -->
-  <section class="section process-section" id="process">
-    <div class="container">
-      <div class="section-head reveal">
-        <span class="eyebrow" data-cms="process.fields.eyebrow"><%= content.process.fields.eyebrow %></span>
-        <h2 data-cms="process.fields.title"><%= content.process.fields.title %></h2>
-        <p class="lede" data-cms="process.fields.lede">
-          <%= content.process.fields.lede %>
-        </p>
+        <div class="work">
+          <% workCards.forEach(function (card) {
+               var href = normalizeUrl(card.url);
+               var img = cardImage(card);
+               var set = srcset(img);
+               var tag = href ? 'a' : 'div';
+          %>
+            <<%= tag %> class="card"<% if (href) { %> href="<%= href %>" target="_blank" rel="noopener"<% } %>>
+              <div class="pic">
+                <% if (img) { %>
+                  <img src="<%= img %>"<% if (set) { %> srcset="<%= set %>" sizes="(max-width: 600px) 90vw, (max-width: 1168px) 45vw, 515px"<% } %> alt="<%= card.title %> — built by <%= brandName %>" width="<%= (card.image && card.image.width) || 1280 %>" height="<%= (card.image && card.image.height) || 800 %>" loading="lazy" decoding="async" />
+                <% } else { %>
+                  <div class="pic-title" aria-hidden="true"><%= card.title %></div>
+                <% } %>
+              </div>
+              <h3><%= card.title %></h3>
+              <% if (card.description) { %><p><%= card.description %></p><% } %>
+              <% if ((card.tags || []).length) { %><p class="tags" dir="auto"><% card.tags.forEach(function (t) { %><span><%= t %></span> <% }); %></p><% } %>
+            </<%= tag %>>
+          <% }); %>
+        </div>
+        <p class="next"><strong>Your project could be next.</strong> <a class="more" href="#contact">Start a project <span class="arr" aria-hidden="true">→</span></a></p>
       </div>
+    </section>
 
-      <div class="process">
-        <% (content.process.steps || []).forEach(function(step, idx) { %>
-          <div class="process-step reveal">
-            <div class="process-num"><%= step.num %></div>
-            <h3><%= step.title %></h3>
-            <p><%= step.description %></p>
-          </div>
-          <% if (idx < (content.process.steps.length - 1)) { %>
-            <div class="process-line"><span class="process-line-fill"></span></div>
-          <% } %>
-        <% }); %>
+    <% if ((proc.steps || []).length) { %>
+    <!-- PROCESS -->
+    <section class="section" id="process">
+      <div class="wrap">
+        <% if (proc.fields.eyebrow) { %><p class="eyebrow" data-cms="process.fields.eyebrow"><%= proc.fields.eyebrow %></p><% } %>
+        <h2 class="fade" data-cms="process.fields.title"><%= proc.fields.title %></h2>
+        <%- include('partials/steps', { steps: proc.steps }) %>
+        <% if (proc.fields.ctaLabel) { %><p class="acts"><a href="<%= proc.fields.ctaHref || '#contact' %>" class="btn"><%= proc.fields.ctaLabel %></a></p><% } %>
       </div>
+    </section>
+    <% } %>
 
-      <div class="process-cta reveal">
-        <a href="<%= content.process.fields.ctaHref %>" class="btn btn-dark btn-glow">
-          <span><%= content.process.fields.ctaLabel %></span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-        </a>
-      </div>
-    </div>
-  </section>
+    <% var apps = content.apps || { fields: {}, items: [] };
+       var appItems = (apps.items || []).filter(function (a) { return a && a.title; }); %>
+    <% if (appItems.length) { %>
+    <!-- PHONE APPS -->
+    <section class="section" id="apps">
+      <div class="wrap">
+        <% if (apps.fields.eyebrow) { %><p class="eyebrow" data-cms="apps.fields.eyebrow"><%= apps.fields.eyebrow %></p><% } %>
+        <h2 class="fade" data-cms="apps.fields.title"><%= apps.fields.title %></h2>
+        <% if (apps.fields.lede) { %><p class="lead" data-cms="apps.fields.lede"><%= apps.fields.lede %></p><% } %>
 
-  <!-- WORK -->
-  <section class="section section-yellow" id="work">
-    <div class="container">
-      <div class="section-head reveal">
-        <span class="eyebrow" data-cms="work.fields.eyebrow"><%= content.work.fields.eyebrow %></span>
-        <h2 data-cms="work.fields.title"><%= content.work.fields.title %></h2>
-        <p class="lede" data-cms="work.fields.lede"><%= content.work.fields.lede %></p>
-      </div>
-
-      <div class="work-grid">
-        <%
-          function normalizeUrl(u) {
-            const s = (u || '').trim();
-            if (!s) return '';
-            return /^https?:\/\//i.test(s) ? s : 'https://' + s.replace(/^\/+/, '');
-          }
-          function displayUrl(u) {
-            try { return new URL(normalizeUrl(u)).host; } catch (_) { return (u || '').replace(/^https?:\/\//, ''); }
-          }
-          /*
-           * Last-resort preview for a card an editor added without uploading a
-           * screenshot: Microlink renders the page headlessly and redirects to
-           * the image.
-           *
-           * This used to be the path EVERY card took, because no card carried an
-           * image.url — so one page load fired a headless render per card (seven
-           * on the live CMS) at a rate-limited third party. Measured cold, a
-           * single one of those took 4.9s and returned a 1.8MB PNG.
-           * Every card we ship now resolves to a locally captured WebP
-           * (public/images/work-*.webp, ~46KB each), so this only runs for a card
-           * nobody has captured yet.
-           */
-          function shotUrl(u) {
-            const full = normalizeUrl(u);
-            if (!full) return '/images/placeholder.svg';
-            return 'https://api.microlink.io/?url=' + encodeURIComponent(full) + '&screenshot=true&meta=false&embed=screenshot.url&viewport.width=1280&viewport.height=800';
-          }
-          /*
-           * Locally captured 1280x800 WebP screenshots, keyed by bare hostname.
-           *
-           * lib/defaults.js carries the same paths on its own cards, but the CMS
-           * replaces the whole `work` section when a Firestore doc exists — so on
-           * the live site the defaults are never read and every card arrives with
-           * image.url === ''. This map is what actually keeps production off
-           * Microlink. An uploaded image on the card still wins; drop an entry
-           * here once its card has a real upload, and re-capture when a client
-           * redesigns.
-           */
-          var LOCAL_SHOTS = {
-            'bigbirdzhotchicken.com': '/images/work-bigbirdz.webp',
-            'najah7.com': '/images/work-najah7.webp',
-            'yafagoldencoffeeusa.com': '/images/work-yafa.webp',
-            'infinitecomfortllc.com': '/images/work-infinite.webp',
-            'yasin-studios.com': '/images/work-yasin.webp',
-            'ingeniumpros.com': '/images/work-ingeniumpros.webp',
-            'bilisanqawmihi.onrender.com': '/images/work-bilisan.webp',
-          };
-          function hostKey(u) {
-            try { return new URL(normalizeUrl(u)).host.replace(/^www\./i, '').toLowerCase(); }
-            catch (_) { return ''; }
-          }
-          function previewUrl(card) {
-            if (card && card.image && card.image.url) return card.image.url;
-            var local = LOCAL_SHOTS[hostKey(card && card.url)];
-            if (local) return local;
-            return shotUrl(card && card.url);
-          }
-          // The frame is a fixed 16/10 box, so 1280x800 is both the capture size
-          // and the aspect ratio the browser should reserve before the bytes
-          // arrive — including for the Microlink fallback, which requests that
-          // same viewport.
-          function previewW(card) {
-            return (card && card.image && card.image.width) || 1280;
-          }
-          function previewH(card) {
-            return (card && card.image && card.image.height) || 800;
-          }
+        <% appItems.forEach(function (app) {
+             var shots = (app.screenshots || []).filter(function (x) { return x && x.url; });
         %>
-        <% (content.work.cards || []).forEach(function(card, idx) { %>
-          <a href="<%= card.url %>" target="_blank" rel="noopener" class="work-card reveal">
-            <div class="work-frame">
-              <div class="work-frame-bar">
-                <span></span><span></span><span></span>
-                <span class="work-frame-url"><%= displayUrl(card.url) %></span>
-              </div>
-              <div class="work-frame-shot">
-                <img src="<%= previewUrl(card) %>" alt="Screenshot of the <%= card.title %> website built by <%= brandName %>" width="<%= previewW(card) %>" height="<%= previewH(card) %>" loading="lazy" decoding="async" onerror="this.parentElement.classList.add('shot-error')" />
-                <div class="work-shot-fallback">preview unavailable</div>
-              </div>
-              <div class="work-overlay">
-                <span class="work-visit">
-                  Visit site
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-                </span>
-              </div>
+        <article class="app<%= shots.length ? '' : ' app-bare' %>">
+          <div class="app-copy">
+            <h3><%= app.title %></h3>
+            <% if (app.description) { %><p><%= app.description %></p><% } %>
+            <% if ((app.tags || []).length) { %><p class="tags" dir="auto"><% app.tags.forEach(function (t) { %><span><%= t %></span> <% }); %></p><% } %>
+            <div class="acts">
+              <% if (app.appStoreUrl) { %><a class="btn store" href="<%= app.appStoreUrl %>" target="_blank" rel="noopener"><span><small>Download on the</small> App Store</span></a><% } %>
+              <% if (app.playStoreUrl) { %><a class="btn store" href="<%= app.playStoreUrl %>" target="_blank" rel="noopener"><span><small>Get it on</small> Google Play</span></a><% } %>
             </div>
-            <div class="work-meta">
-              <div class="work-meta-row">
-                <h3><%= card.title %></h3>
-                <span class="work-arrow">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-                </span>
-              </div>
-              <p><%= card.description %></p>
-              <div class="work-tags">
-                <% (card.tags || []).forEach(function(t) { %><span class="work-tag"><%= t %></span><% }); %>
-              </div>
-            </div>
-          </a>
+          </div>
+          <% if (shots.length) { %>
+          <div class="shots" tabindex="0" role="group" data-scroll aria-label="<%= app.title %> screenshots">
+            <% shots.forEach(function (shot, si) { %>
+              <img src="<%= shot.url %>" alt="<%= app.title %> app screenshot <%= si + 1 %>" width="600" height="1298" loading="lazy" decoding="async" />
+            <% }); %>
+          </div>
+          <% } %>
+        </article>
         <% }); %>
       </div>
-    </div>
-  </section>
+    </section>
+    <% } %>
 
-  <!-- REVIEWS + LEAVE A REVIEW (one section) -->
-  <section class="section reviews-section" id="reviews">
-    <div class="container">
-      <div class="section-head reveal">
-        <span class="eyebrow">Reviews</span>
-        <h2>Loved by the people we build for</h2>
-        <p class="lede">See what our clients say — and if you've worked with us, add your own.</p>
+    <!-- WHY DARSH -->
+    <section class="section" id="why">
+      <div class="wrap">
+        <div class="why">
+          <div>
+            <% if (why.fields.eyebrow) { %><p class="eyebrow" data-cms="why.fields.eyebrow"><%= why.fields.eyebrow %></p><% } %>
+            <h2 class="fade" data-cms="why.fields.title"><%= why.fields.title %></h2>
+            <% if (why.fields.lede) { %><p class="lead" data-cms="why.fields.lede"><%= why.fields.lede %></p><% } %>
+            <p class="acts"><a href="/showcase/" class="btn">See designs we can build for you</a></p>
+          </div>
+          <% if ((why.points || []).length) { %>
+          <ul class="points">
+            <% why.points.forEach(function (p) { %><li><strong><%= p.title %></strong> <span><%= p.description %></span></li><% }); %>
+          </ul>
+          <% } %>
+        </div>
+        <% if ((hero.kpis || []).length) { %>
+        <div class="facts glass" data-light role="group" aria-label="At a glance">
+          <% hero.kpis.forEach(function (kpi) { %>
+            <div>
+              <%# Rendered at its final value so the number is real with JS off; landing.js counts it up. %>
+              <span class="kpi-value fade" data-count="<%= kpi.value %>"<% if (kpi.suffix) { %> data-suffix="<%= kpi.suffix %>"<% } %>><%= kpi.value %><%= kpi.suffix || '' %></span>
+              <span class="kpi-label"><%= kpi.label %></span>
+            </div>
+          <% }); %>
+        </div>
+        <% } %>
+      </div>
+    </section>
 
+    <!-- REVIEWS -->
+    <section class="section" id="reviews">
+      <div class="wrap">
+        <p class="eyebrow">Reviews</p>
+        <h2 class="fade">Loved by the people we build for.</h2>
         <%
-          /*
-           * The visible half of the AggregateRating markup in <head>. Google
-           * requires the rating it reads to be readable on the page too, and
-           * this is computed from the very same approved reviews the carousel
-           * below renders — so the two can never drift. No reviews, no line:
-           * there is nothing to average and nothing is claimed.
-           */
+          /* The visible half of the AggregateRating markup in <head>: computed
+             from the same approved reviews listed below, so the two always
+             match. No reviews, no line. */
         %>
         <% if (reviewSummary) { %>
         <p class="reviews-aggregate">
           <span class="review-stars" aria-hidden="true"><% for (var si = 1; si <= 5; si++) { %><span class="<%= si <= Math.round(reviewSummary.average) ? 'on' : '' %>">★</span><% } %></span>
-          <span>
-            <strong><%= reviewSummary.average.toFixed(1) %></strong> out of 5
-            from <%= reviewSummary.count %> client review<%= reviewSummary.count === 1 ? '' : 's' %>
-          </span>
+          <span><strong><%= reviewSummary.average.toFixed(1) %></strong> out of 5 from <%= reviewSummary.count %> client review<%= reviewSummary.count === 1 ? '' : 's' %></span>
         </p>
         <% } %>
-      </div>
 
-      <div class="reviews-layout<%= (reviews && reviews.length) ? '' : ' reviews-layout--solo' %>">
         <% if (reviews && reviews.length) { %>
-        <div class="reviews-say reveal">
-          <div class="reviews-carousel" data-reviews-carousel>
-            <button type="button" class="rc-arrow rc-prev" aria-label="Previous review">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-            </button>
-            <div class="rc-viewport">
-              <div class="rc-track">
-                <% reviews.forEach(function(r) { %>
-                  <div class="rc-slide">
-                    <article class="review-card">
-                      <div class="review-stars" aria-label="<%= r.rating %> out of 5">
-                        <% for (var i = 1; i <= 5; i++) { %><span class="<%= i <= r.rating ? 'on' : '' %>">★</span><% } %>
-                      </div>
-                      <p class="review-text">“<%= r.text %>”</p>
-                      <div class="review-author">
-                        <strong><%= r.name %></strong>
-                        <% if (r.role) { %><span><%= r.role %></span><% } %>
-                      </div>
-                    </article>
-                  </div>
-                <% }); %>
-              </div>
-            </div>
-            <button type="button" class="rc-arrow rc-next" aria-label="Next review">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-            </button>
-            <div class="rc-dots">
-              <% reviews.forEach(function(r, i) { %><button type="button" class="rc-dot<%= i === 0 ? ' on' : '' %>" data-i="<%= i %>" aria-label="Go to review <%= i + 1 %>"></button><% }); %>
-            </div>
+        <div class="quotes<%= reviews.length === 1 ? ' one' : '' %>" data-reviews-carousel>
+          <%# A plain scrolling row: swipe, scroll or arrow keys work without scripts. %>
+          <div class="rc-track" tabindex="0" role="group" data-scroll aria-label="Client reviews">
+            <% reviews.forEach(function (r) { %>
+              <figure class="rc-slide glass">
+                <div class="review-stars" role="img" aria-label="<%= r.rating %> out of 5">
+                  <% for (var i = 1; i <= 5; i++) { %><span class="<%= i <= r.rating ? 'on' : '' %>">★</span><% } %>
+                </div>
+                <blockquote><p>“<%= r.text %>”</p></blockquote>
+                <figcaption><strong><%= r.name %></strong><% if (r.role) { %> <span><%= r.role %></span><% } %></figcaption>
+              </figure>
+            <% }); %>
+          </div>
+          <div class="rc-nav" hidden>
+            <button type="button" class="btn btn-sm rc-prev" aria-label="Previous review"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+            <button type="button" class="btn btn-sm rc-next" aria-label="Next review"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
           </div>
         </div>
         <% } %>
 
-        <div class="review-form-card reveal">
-          <h3 class="rf-title">Leave a review</h3>
-          <p class="rf-sub">Worked with us? Tell the world — checked before it goes live.</p>
-          <form class="review-form" id="reviewForm" method="post" action="/reviews" novalidate>
-            <div class="field">
-              <label>Your rating</label>
-              <div class="star-input">
-                <input type="radio" id="star5" name="rating" value="5" /><label for="star5" title="5 stars">★</label>
-                <input type="radio" id="star4" name="rating" value="4" /><label for="star4" title="4 stars">★</label>
-                <input type="radio" id="star3" name="rating" value="3" /><label for="star3" title="3 stars">★</label>
-                <input type="radio" id="star2" name="rating" value="2" /><label for="star2" title="2 stars">★</label>
-                <input type="radio" id="star1" name="rating" value="1" /><label for="star1" title="1 star">★</label>
-              </div>
-              <span class="field-err" data-err="rating"></span>
-            </div>
-            <div class="rf-row">
-              <div class="field">
-                <label for="rv-name">Name</label>
-                <input id="rv-name" name="name" type="text" placeholder="Jane Doe" required />
-                <span class="field-err" data-err="name"></span>
-              </div>
-              <div class="field">
-                <label for="rv-role">Company <span style="opacity:.55;">(optional)</span></label>
-                <input id="rv-role" name="role" type="text" placeholder="Acme Inc." />
-              </div>
-            </div>
-            <div class="field">
-              <label for="rv-text">Your review</label>
-              <textarea id="rv-text" name="text" rows="3" placeholder="What was it like working with us?" required></textarea>
-              <span class="field-err" data-err="text"></span>
-            </div>
-            <div class="hp-field" aria-hidden="true">
-              <label for="rv-website">Website</label>
-              <input id="rv-website" name="website" type="text" tabindex="-1" autocomplete="off" />
-            </div>
-            <button type="submit" class="btn btn-dark btn-glow btn-block" id="reviewSubmit">
-              <span class="btn-label">Submit review</span>
-            </button>
-            <p class="contact-status" id="reviewStatus" role="status" aria-live="polite"></p>
-          </form>
-        </div>
+        <details class="leave">
+          <summary>Worked with us? Leave a review</summary>
+          <%- include('partials/review-form', { roleLabel: 'Company (optional)', rolePlaceholder: 'Acme Inc.' }) %>
+        </details>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- CONTACT -->
-  <section class="section-contact" id="contact">
-    <div class="stars" aria-hidden="true"></div>
-    <div class="container">
-      <div class="contact-card reveal">
-        <span class="eyebrow eyebrow-light" data-cms="contact.fields.eyebrow"><%= content.contact.fields.eyebrow %></span>
-        <h2 class="text-light" data-cms="contact.fields.title"><%= content.contact.fields.title %></h2>
-        <p class="lede lede-light" data-cms="contact.fields.lede"><%= content.contact.fields.lede %></p>
+    <!-- CONTACT -->
+    <%- include('partials/contact', {
+      content: content, title: (content.contact && content.contact.fields.title) || '',
+      placeholder: 'A quick sketch of the problem, the timeline, and what success looks like.',
+      formToken: typeof formToken !== 'undefined' ? formToken : '' }) %>
+  </main>
 
-        <form class="contact-form" id="contactForm" method="post" action="/contact" data-ft="<%= typeof formToken !== 'undefined' ? formToken : '' %>" novalidate>
-          <div class="contact-row">
-            <div class="field">
-              <label for="cf-name">Name</label>
-              <input id="cf-name" name="name" type="text" placeholder="Jane Doe" autocomplete="name" required />
-              <span class="field-err" data-err="name"></span>
-            </div>
-            <div class="field">
-              <label for="cf-email">Email</label>
-              <input id="cf-email" name="email" type="email" placeholder="jane@company.com" autocomplete="email" required />
-              <span class="field-err" data-err="email"></span>
-            </div>
-          </div>
-          <div class="field">
-            <label for="cf-company">Company</label>
-            <input id="cf-company" name="company" type="text" placeholder="Acme, Inc." autocomplete="organization" />
-          </div>
-          <div class="field">
-            <label for="cf-msg">What are you building?</label>
-            <textarea id="cf-msg" name="message" placeholder="A quick sketch of the problem, the timeline, and what success looks like." required></textarea>
-            <span class="field-err" data-err="message"></span>
-          </div>
-
-          <!-- Honeypot: hidden from humans, catches bots -->
-          <div class="hp-field" aria-hidden="true">
-            <label for="cf-website">Website</label>
-            <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
-          </div>
-
-          <button type="submit" class="btn btn-yellow btn-glow btn-block" id="contactSubmit">
-            <span class="btn-label"><%= content.contact.fields.submitLabel %></span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-          </button>
-
-          <p class="contact-status" id="contactStatus" role="status" aria-live="polite"></p>
-        </form>
-      </div>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <%- include('partials/footer', { content, home: true }) %>
+  <%- include('partials/footer', { content: content, home: true, brandName: brandName }) %>
 
   <% if (typeof previewBanner !== 'undefined' && previewBanner) { %>
     <div class="preview-banner"><%= previewBanner %></div>
-    <style>body { padding-top: 36px; }</style>
   <% } %>
 
   <% if (firebaseWebConfig && firebaseReady) { %>
@@ -603,6 +414,7 @@
     <script type="module" src="/js/cms-live.js"></script>
   <% } %>
 
-  <script src="/js/landing.js" defer></script>
+  <script src="<%= typeof asset === 'function' ? asset('/js/landing.js') : '/js/landing.js' %>" defer></script>
+  <script src="<%= typeof asset === 'function' ? asset('/js/hero-logo.js') : '/js/hero-logo.js' %>" defer></script>
 </body>
 </html>

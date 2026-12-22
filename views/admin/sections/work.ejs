@@ -3,10 +3,10 @@
 <div class="app-shell">
   <%- include('../_sidebar', { active: 'content:work', adminEmail }) %>
 
-  <main class="main">
+  <main class="main" id="main">
     <div class="page-head">
-      <h1>💼 Selected work</h1>
-      <p>Your portfolio cards. Each card auto-shows a live screenshot of the website URL — or upload your own preview image for a guaranteed, fast-loading result.</p>
+      <h1>Selected work</h1>
+      <p>Your projects. Every card shows on the homepage. Tick "Feature" on one project to show it large in the top-left; otherwise the first card is featured. Projects without a screenshot show a styled title tile, so upload an image for the best look.</p>
     </div>
 
     <% if (saved) { %><div class="alert alert-ok">Saved! Your changes are live.</div><% } %>
@@ -31,21 +31,21 @@
 
       <div class="form">
         <h2>Portfolio cards</h2>
-        <p class="hint">Paste each project's website URL — a live screenshot is shown automatically.</p>
+        <p class="hint">Add a link to the live website or app store page (optional). Upload a wide screenshot (16:10) for each project.</p>
         <div class="repeater" data-repeater data-template="workCard">
           <% (section.cards || []).forEach(function(card, i) { %>
             <div class="repeater-item">
-              <h4>Card #<span class="idx"><%= i + 1 %></span></h4>
+              <h3>Card #<span class="idx"><%= i + 1 %></span></h3>
               <button type="button" class="remove-btn">Remove</button>
 
               <div class="field">
-                <label>Website URL</label>
+                <label>Website or app link (optional)</label>
                 <input type="url" name="cards[<%= i %>][url]" value="<%= card.url %>" placeholder="https://example.com" />
-                <div class="help">Must include <code>https://</code>. A screenshot is auto-generated from this URL.</div>
+                <div class="help">Website or App Store / Google Play link. Leave empty if there is no public link — the card then isn't clickable.</div>
               </div>
 
               <div class="field">
-                <label>Preview image (optional — overrides the screenshot)</label>
+                <label>Screenshot (recommended)</label>
                 <div class="image-uploader" data-uploader data-key="image">
                   <div class="image-drop">
                     <div class="preview<%= !(card.image && card.image.url) ? ' empty' : '' %>" style="<%= (card.image && card.image.url) ? `background-image: url('${card.image.url}')` : '' %>">
@@ -67,6 +67,12 @@
                 <input type="text" name="cards[<%= i %>][title]" value="<%= card.title %>" />
               </div>
               <div class="field">
+                <label style="display:flex;align-items:center;gap:10px;">
+                  <input type="checkbox" name="cards[<%= i %>][featured]" value="true" style="width:18px;height:18px;"<%= card.featured ? ' checked' : '' %> />
+                  Feature this project (shown large, first on the page)
+                </label>
+              </div>
+              <div class="field">
                 <label>Project description</label>
                 <textarea name="cards[<%= i %>][description]"><%= card.description %></textarea>
               </div>
@@ -82,11 +88,11 @@
 
         <template data-tpl="workCard">
           <div class="repeater-item">
-            <h4>Card #<span class="idx">__I__</span></h4>
+            <h3>Card #<span class="idx">__I__</span></h3>
             <button type="button" class="remove-btn">Remove</button>
-            <div class="field"><label>Website URL</label><input type="url" name="cards[__I0__][url]" placeholder="https://example.com" /></div>
+            <div class="field"><label>Website or app link (optional)</label><input type="url" name="cards[__I0__][url]" placeholder="https://example.com" /></div>
             <div class="field">
-              <label>Preview image (optional — overrides the screenshot)</label>
+              <label>Screenshot (recommended)</label>
               <div class="image-uploader" data-uploader data-key="image">
                 <div class="image-drop">
                   <div class="preview empty">No image</div>
@@ -101,6 +107,7 @@
               </div>
             </div>
             <div class="field"><label>Project title</label><input type="text" name="cards[__I0__][title]" /></div>
+            <div class="field"><label style="display:flex;align-items:center;gap:10px;"><input type="checkbox" name="cards[__I0__][featured]" value="true" style="width:18px;height:18px;" /> Feature this project (shown large, first on the page)</label></div>
             <div class="field"><label>Project description</label><textarea name="cards[__I0__][description]"></textarea></div>
             <div class="field"><label>Tags (comma-separated)</label><input type="text" name="cards[__I0__][tagsText]" /></div>
           </div>

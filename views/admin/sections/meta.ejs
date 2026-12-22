@@ -3,9 +3,9 @@
 <div class="app-shell">
   <%- include('../_sidebar', { active: 'content:meta', adminEmail }) %>
 
-  <main class="main">
+  <main class="main" id="main">
     <div class="page-head">
-      <h1>📝 Page title & SEO</h1>
+      <h1>Page title & SEO</h1>
       <p>What people see in the browser tab and in Google search results.</p>
     </div>
 
@@ -45,6 +45,9 @@
           <input type="hidden" name="images[favicon][url]" value="<%= section.images.favicon.url || '' %>" />
           <input type="hidden" name="images[favicon][path]" value="<%= section.images.favicon.path || '' %>" />
         </div>
+        <%# Link-preview image: not edited here, but carried through so saving this form doesn't drop it. %>
+        <input type="hidden" name="images[shareImage][url]" value="<%= (section.images.shareImage && section.images.shareImage.url) || '' %>" />
+        <input type="hidden" name="images[shareImage][path]" value="<%= (section.images.shareImage && section.images.shareImage.path) || '' %>" />
       </div>
 
       <%- include('../_form_footer') %>

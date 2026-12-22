@@ -3,9 +3,9 @@
 <div class="app-shell">
   <%- include('../_sidebar', { active: 'content:why', adminEmail }) %>
 
-  <main class="main">
+  <main class="main" id="main">
     <div class="page-head">
-      <h1>✨ Why Darsh</h1>
+      <h1>Why Darsh</h1>
       <p>The section with bullet points explaining why clients choose you.</p>
     </div>
 
@@ -35,7 +35,7 @@
         <div class="repeater" data-repeater data-template="whyPoint">
           <% (section.points || []).forEach(function(point, i) { %>
             <div class="repeater-item">
-              <h4>Point #<span class="idx"><%= i + 1 %></span></h4>
+              <h3>Point #<span class="idx"><%= i + 1 %></span></h3>
               <button type="button" class="remove-btn">Remove</button>
               <div class="field">
                 <label>Headline</label>
@@ -52,7 +52,7 @@
 
         <template data-tpl="whyPoint">
           <div class="repeater-item">
-            <h4>Point #<span class="idx">__I__</span></h4>
+            <h3>Point #<span class="idx">__I__</span></h3>
             <button type="button" class="remove-btn">Remove</button>
             <div class="field"><label>Headline</label><input type="text" name="points[__I0__][title]" /></div>
             <div class="field"><label>Description</label><textarea name="points[__I0__][description]"></textarea></div>

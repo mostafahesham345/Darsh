@@ -29,6 +29,9 @@
       var on = t.getAttribute('data-tab') === name;
       t.classList.toggle('on', on);
       t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      // Narrow screens: slide the row so the open tab is in view.
+      if (on) { var row = t.parentNode; row.scrollLeft = t.offsetLeft - (row.clientWidth - t.offsetWidth) / 2; }
     });
     panels.forEach(function (p) { p.hidden = p.id !== 'panel-' + name; });
     history.replaceState(null, '', '#' + name);
@@ -42,9 +45,22 @@
       // Land the tab bar right under the sticky nav, every time.
       var bar = $('.tabbar'), nav = $('.sc-nav');
       if (bar) {
-        var navH = nav ? nav.offsetHeight : 0;
-        window.scrollTo({ top: Math.max(0, bar.offsetTop - navH), behavior: 'smooth' });
+        var navH = nav ? nav.getBoundingClientRect().bottom : 0;
+        var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: Math.max(0, bar.offsetTop - navH - 10), behavior: calm ? 'auto' : 'smooth' });
       }
+    });
+  });
+
+  // Arrow keys move between tabs, as the tab pattern expects.
+  tabs.forEach(function (t, i) {
+    t.addEventListener('keydown', function (e) {
+      var to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      var next = tabs[(to + tabs.length) % tabs.length];
+      activateTab(next.getAttribute('data-tab'));
+      next.focus();
     });
   });
 
@@ -123,7 +139,7 @@
     var el = $('#bkAgenda'); if (!el) return;
     var todayIso = iso(new Date());
     var list = loadBookings().filter(function (b) { return b.date >= todayIso; }).sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
-    if (!list.length) { el.innerHTML = '<p class="agenda__empty">No upcoming appointments yet. Book one on the left →</p>'; return; }
+    if (!list.length) { el.innerHTML = '<p class="agenda__empty">No upcoming appointments yet. Book one with the form.</p>'; return; }
     var byDate = {};
     list.forEach(function (b) { (byDate[b.date] = byDate[b.date] || []).push(b); });
     el.innerHTML = Object.keys(byDate).sort().map(function (d) {
@@ -142,7 +158,7 @@
     var list = loadBookings();
     list.push({ id: 'b' + Date.now(), name: name, service: bkService.value, date: selectedDay, time: selectedSlot });
     saveBookings(list);
-    toast('✓ Booked ' + prettyDate(selectedDay) + ' at ' + selectedSlot);
+    toast('Booked ' + prettyDate(selectedDay) + ' at ' + selectedSlot);
     selectedSlot = null; bkName.value = '';
     renderSlots(); renderAgenda(); renderDashboard();
   });
@@ -185,7 +201,7 @@
     edColor.addEventListener('input', applyColor); applyColor();
   }
   var edSave = $('#edSave');
-  if (edSave) edSave.addEventListener('click', function () { toast('✓ Changes saved & published'); });
+  if (edSave) edSave.addEventListener('click', function () { toast('Changes saved & published'); });
 
   /* ============================================================
      STORE
@@ -217,7 +233,7 @@
     var total = 0;
     wrap.innerHTML = ids.map(function (id) {
       var p = PRODUCTS.filter(function (x) { return x.id === id; })[0]; var line = p.price * cart[id]; total += line;
-      return '<div class="citem"><span class="citem__name">' + p.name + '</span><span class="citem__qty"><button data-dec="' + id + '">−</button><b>' + cart[id] + '</b><button data-inc="' + id + '">+</button></span><span class="citem__price">$' + line.toFixed(2) + '</span></div>';
+      return '<div class="citem"><span class="citem__name">' + p.name + '</span><span class="citem__qty"><button aria-label="One less" data-dec="' + id + '">−</button><b>' + cart[id] + '</b><button aria-label="One more" data-inc="' + id + '">+</button></span><span class="citem__price">$' + line.toFixed(2) + '</span></div>';
     }).join('');
     if (totalEl) totalEl.textContent = '$' + total.toFixed(2);
     if (checkout) checkout.disabled = false;
@@ -228,7 +244,7 @@
     if (inc) { cart[inc]++; renderCart(); } if (dec) { cart[dec] = Math.max(0, cart[dec] - 1); renderCart(); }
   });
   var checkout = $('#checkout');
-  if (checkout) checkout.addEventListener('click', function () { cart = {}; renderCart(); toast('✓ Order placed! (demo — no real charge)'); });
+  if (checkout) checkout.addEventListener('click', function () { cart = {}; renderCart(); toast('Order placed! (demo — no real charge)'); });
 
   /* ============================================================
      PAYMENTS (Stripe simulator)
@@ -261,8 +277,8 @@
     var lbl = $('.pay__btnlabel');
     payBtn.disabled = true; payBtn.classList.add('is-loading'); lbl.textContent = 'Processing…';
     setTimeout(function () {
-      payBtn.classList.remove('is-loading'); payBtn.classList.add('is-done'); lbl.textContent = '✓ Payment successful';
-      toast('✓ $49.00 charged (demo — no real card)');
+      payBtn.classList.remove('is-loading'); payBtn.classList.add('is-done'); lbl.textContent = 'Payment successful';
+      toast('$49.00 charged (demo — no real card)');
       payHistory.unshift({ name: (payName.value || 'Jane Doe'), amount: 49, last4: num.slice(-4), ago: 'Just now' });
       renderPayList();
       setTimeout(function () {
@@ -284,7 +300,7 @@
   function renderInvForm() {
     if (!invItemsEl) return;
     invItemsEl.innerHTML = invItems.map(function (it, i) {
-      return '<div class="inv__item"><input class="inv__desc" data-i="' + i + '" data-k="d" value="' + escapeHtml(it.d) + '" /><input class="inv__qty" data-i="' + i + '" data-k="q" type="number" min="0" value="' + it.q + '" /><input class="inv__price" data-i="' + i + '" data-k="p" type="number" min="0" value="' + it.p + '" /><button class="inv__del" data-del="' + i + '" aria-label="Remove">×</button></div>';
+      return '<div class="inv__item"><input class="inv__desc" aria-label="Description" data-i="' + i + '" data-k="d" value="' + escapeHtml(it.d) + '" /><input class="inv__qty" aria-label="Quantity" data-i="' + i + '" data-k="q" type="number" min="0" value="' + it.q + '" /><input class="inv__price" aria-label="Price" data-i="' + i + '" data-k="p" type="number" min="0" value="' + it.p + '" /><button class="inv__del" data-del="' + i + '" aria-label="Remove">×</button></div>';
     }).join('');
   }
   function renderInvPreview() {
@@ -313,7 +329,7 @@
   if (invAdd) invAdd.addEventListener('click', function () { invItems.push({ d: 'New item', q: 1, p: 100 }); renderInv(); });
   if (invClient) invClient.addEventListener('input', renderInvPreview);
   var invSend = $('#invSend');
-  if (invSend) invSend.addEventListener('click', function () { toast('✓ Invoice sent to ' + (invClient.value || 'client') + ' · $' + invTotal().toFixed(2)); });
+  if (invSend) invSend.addEventListener('click', function () { toast('Invoice sent to ' + (invClient.value || 'client') + ' · $' + invTotal().toFixed(2)); });
 
   /* ============================================================
      ANALYTICS
@@ -334,7 +350,7 @@
     }
     var sources = $('#anSources');
     if (sources) {
-      var src = [['Google', 48, '#4285f4'], ['Direct', 22, '#0a1f44'], ['Instagram', 18, '#e1306c'], ['Referral', 12, '#1f9e5a']];
+      var src = [['Google', 48, '#4285f4'], ['Direct', 22, '#9db4e6'], ['Instagram', 18, '#e1306c'], ['Referral', 12, '#1f9e5a']];
       sources.innerHTML = src.map(function (s) {
         return '<div class="an-src"><div class="an-src__top"><span>' + s[0] + '</span><b>' + s[1] + '%</b></div><div class="an-src__bar"><i style="width:' + s[1] + '%;background:' + s[2] + '"></i></div></div>';
       }).join('');
@@ -349,6 +365,14 @@
     anDrawn = true;
   }
   function texts(n) { return n.toLocaleString(); }
+
+  /* ---------- Back to top: only once there is something to go back to ---------- */
+  var topBtn = $('.sc-top');
+  if (topBtn) {
+    var showTop = function () { topBtn.hidden = window.scrollY < 700; };
+    window.addEventListener('scroll', showTop, { passive: true });
+    showTop();
+  }
 
   /* ---------- Init ---------- */
   if (bkGrid) { renderCal(); renderSlots(); renderAgenda(); }

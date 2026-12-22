@@ -3,7 +3,7 @@
 <div class="app-shell">
   <%- include('../_sidebar', { active: 'reviews', adminEmail, pendingReviews: pending.length }) %>
 
-  <main class="main">
+  <main class="main" id="main">
     <div class="page-head">
       <h1>Reviews</h1>
       <p>Approve reviews to publish them on your website. Only approved reviews are shown publicly.</p>
@@ -16,12 +16,11 @@
     <% if (typeof error !== 'undefined' && error) { %><div class="alert alert-warn"><%= error %></div><% } %>
 
     <!-- SEND REVIEW REQUEST -->
-    <div class="form" style="padding:20px 22px;margin-bottom:24px;">
-      <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.05rem;margin:0 0 4px;">Request a review</h2>
+    <div class="form entry">
+      <h2 style="font-size:1.05rem;margin:0 0 4px;">Request a review</h2>
       <p class="hint" style="margin:0 0 14px;">Enter a client's email and we'll send them a link to leave a review.</p>
       <form method="post" action="/admin/reviews/request" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0;">
-        <input type="email" name="email" placeholder="client@example.com" required
-               style="flex:1;min-width:240px;padding:11px 14px;border:1px solid var(--line);border-radius:9px;font-size:0.95rem;" />
+        <input class="input" type="email" name="email" aria-label="Client email" placeholder="client@example.com" required style="flex:1 1 240px;width:auto;min-width:0;" />
         <button type="submit" class="btn btn-yellow">Send review request</button>
       </form>
     </div>
@@ -30,20 +29,20 @@
     <% function when(iso) { try { return new Date(iso).toLocaleString('en-US', { month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit' }); } catch(_) { return iso || ''; } } %>
 
     <!-- PENDING -->
-    <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.15rem;margin:6px 0 12px;">Pending approval <% if (pending.length) { %><span class="pill pill-warn"><%= pending.length %></span><% } %></h2>
+    <h2 style="font-size:1.15rem;margin:6px 0 12px;">Pending approval <% if (pending.length) { %><span class="pill pill-warn"><%= pending.length %></span><% } %></h2>
     <% if (!pending.length) { %>
-      <div class="form" style="text-align:center;padding:32px;color:var(--muted);">Nothing waiting for review. 🎉</div>
+      <div class="form" style="text-align:center;padding:32px;color:var(--muted);">Nothing waiting for review.</div>
     <% } else { %>
       <% pending.forEach(function(r) { %>
-        <div class="form" style="padding:20px 22px;border-left:3px solid var(--warn);">
+        <div class="form entry is-new">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
             <div>
               <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                 <strong style="font-size:1.05rem;"><%= r.name %></strong>
-                <span style="color:#f5a623;letter-spacing:2px;"><%= stars(r.rating) %></span>
+                <span style="color:var(--yellow);letter-spacing:2px;"><%= stars(r.rating) %></span>
               </div>
-              <% if (r.role) { %><div class="hint" style="font-size:0.85rem;"><%= r.role %></div><% } %>
-              <div class="hint" style="font-size:0.78rem;margin-top:2px;"><%= when(r.createdAt) %></div>
+              <% if (r.role) { %><div class="hint" style="font-size:.95rem;"><%= r.role %></div><% } %>
+              <div class="hint" style="font-size:.95rem;margin-top:2px;"><%= when(r.createdAt) %></div>
             </div>
             <div style="display:flex;gap:8px;flex-shrink:0;">
               <form method="post" action="/admin/reviews/<%= r.id %>/approve" style="margin:0;">
@@ -60,20 +59,20 @@
     <% } %>
 
     <!-- APPROVED -->
-    <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.15rem;margin:28px 0 12px;">Published <span class="pill" style="background:#ecfdf5;color:#065f46;"><%= approved.length %></span></h2>
+    <h2 style="font-size:1.15rem;margin:28px 0 12px;">Published <span class="pill"><%= approved.length %></span></h2>
     <% if (!approved.length) { %>
-      <div class="form" style="text-align:center;padding:32px;color:var(--muted);">No published reviews yet. The reviews section stays hidden on your website until you approve one.</div>
+      <div class="form" style="text-align:center;padding:32px;color:var(--muted);">No published reviews yet. Until you approve one, that part of the homepage shows only the "Leave a review" form.</div>
     <% } else { %>
       <% approved.forEach(function(r) { %>
-        <div class="form" style="padding:20px 22px;border-left:3px solid var(--ok);">
+        <div class="form entry">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
             <div>
               <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                 <strong style="font-size:1.05rem;"><%= r.name %></strong>
-                <span style="color:#f5a623;letter-spacing:2px;"><%= stars(r.rating) %></span>
+                <span style="color:var(--yellow);letter-spacing:2px;"><%= stars(r.rating) %></span>
                 <span class="badge badge-ok">Live</span>
               </div>
-              <% if (r.role) { %><div class="hint" style="font-size:0.85rem;"><%= r.role %></div><% } %>
+              <% if (r.role) { %><div class="hint" style="font-size:.95rem;"><%= r.role %></div><% } %>
             </div>
             <div style="display:flex;gap:8px;flex-shrink:0;">
               <form method="post" action="/admin/reviews/<%= r.id %>/unapprove" style="margin:0;">

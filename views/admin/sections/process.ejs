@@ -3,9 +3,9 @@
 <div class="app-shell">
   <%- include('../_sidebar', { active: 'content:process', adminEmail }) %>
 
-  <main class="main">
+  <main class="main" id="main">
     <div class="page-head">
-      <h1>📐 Process</h1>
+      <h1>Process</h1>
       <p>The four-step "How we work" section on the dark navy background.</p>
     </div>
 
@@ -35,7 +35,7 @@
         <div class="repeater" data-repeater data-template="step">
           <% (section.steps || []).forEach(function(step, i) { %>
             <div class="repeater-item">
-              <h4>Step #<span class="idx"><%= i + 1 %></span></h4>
+              <h3>Step #<span class="idx"><%= i + 1 %></span></h3>
               <button type="button" class="remove-btn">Remove</button>
               <div class="row-2">
                 <div class="field">
@@ -58,7 +58,7 @@
 
         <template data-tpl="step">
           <div class="repeater-item">
-            <h4>Step #<span class="idx">__I__</span></h4>
+            <h3>Step #<span class="idx">__I__</span></h3>
             <button type="button" class="remove-btn">Remove</button>
             <div class="row-2">
               <div class="field"><label>Step number (2 digits)</label><input type="text" name="steps[__I0__][num]" value="05" /></div>

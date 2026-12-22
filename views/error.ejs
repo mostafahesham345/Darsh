@@ -1,0 +1,38 @@
+<%
+  /* 404 and 500 pages. Locals: { code, content }. noindex, and the status code is
+     set by server.js, so search engines drop the URL. */
+  var missing = code === 404;
+  var pageTitle = (missing ? 'Page not found' : 'Something went wrong') + ' — ' + (process.env.BUSINESS_NAME || 'Darsh');
+%>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <script>document.documentElement.classList.add('js');</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07162f" />
+  <title><%= pageTitle %></title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/png" href="/images/favicon-32.png" />
+  <%- include('partials/styles', { sheet: '/css/site.css' }) %>
+</head>
+<body>
+  <%- include('partials/nav', { content: content, home: false, contactHref: '/#contact' }) %>
+  <main id="main">
+    <div class="page-hero lost">
+      <%- include('partials/dlines', { id: 'error', cls: 'dl-hero' }) %>
+      <div class="wrap">
+        <p class="eyebrow">Error <%= code %></p>
+        <h1 class="fade"><%= missing ? 'This page isn’t here' : 'Something went wrong' %></h1>
+        <p class="lead"><%= missing ? 'The address may have changed, or the link may have a typo.' : 'That’s on us. Please try again in a moment.' %></p>
+        <div class="acts">
+          <a class="btn btn-yellow" href="/">Go to the homepage</a>
+          <a class="btn" href="/services">See our services</a>
+        </div>
+      </div>
+    </div>
+  </main>
+  <%- include('partials/footer', { content: content, home: false }) %>
+  <script src="<%= typeof asset === 'function' ? asset('/js/landing.js') : '/js/landing.js' %>" defer></script>
+</body>
+</html>

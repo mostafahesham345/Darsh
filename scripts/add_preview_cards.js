@@ -3,13 +3,6 @@ import { isReady, getInitError } from '../lib/firebase.js';
 
 const CARDS = [
   {
-    url: 'https://bigbirdzhotchicken.com',
-    title: 'Big Birdz Hot Chicken',
-    description:
-      'Marketing site and online ordering experience for a Nashville-style hot chicken restaurant — built mobile-first with a CMS the owners actually use.',
-    tags: ['Web', 'CMS', 'Restaurant'],
-  },
-  {
     url: 'https://najah7.com',
     title: 'Najah7',
     description:

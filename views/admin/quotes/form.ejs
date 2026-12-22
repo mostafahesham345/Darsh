@@ -4,10 +4,10 @@
 <div class="app-shell">
   <%- include('../_sidebar', { active: 'quotes', adminEmail }) %>
 
-  <main class="main">
+  <main class="main" id="main">
     <div class="page-head">
       <h1><%= isEdit ? 'Edit quote' : 'New quote' %></h1>
-      <p><a href="/admin/quotes" style="color:var(--muted);">← Back to quotes</a> · Build the sections and pricing, then save — or save and send it to the client right away.</p>
+      <p><a class="back" href="/admin/quotes">← Back to quotes</a> · Build the sections and pricing, then save — or save and send it to the client right away.</p>
     </div>
 
     <% if (!firebaseReady) { %>
@@ -86,7 +86,7 @@
 
       <div class="cg-attached" style="margin-top:18px;display:flex;justify-content:space-between;align-items:center;">
         <strong>Total</strong>
-        <strong id="quoteTotal" style="font-size:1.3rem;font-family:'Space Grotesk',sans-serif;">0.00</strong>
+        <strong id="quoteTotal" style="font-size:1.3rem;">0.00</strong>
       </div>
 
       <div class="field" style="margin-top:18px;">

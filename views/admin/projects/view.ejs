@@ -3,11 +3,11 @@
 <div class="app-shell">
   <%- include('../_sidebar', { active: 'projects', adminEmail }) %>
 
-  <main class="main">
-    <div class="page-head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+  <main class="main" id="main">
+    <div class="page-head with-action">
       <div>
         <h1><%= project.name %></h1>
-        <p><a href="/admin/projects" style="color:var(--muted);">← All projects</a></p>
+        <p><a class="back" href="/admin/projects">← All projects</a></p>
       </div>
       <a href="/admin/projects/<%= project.id %>/edit" class="btn btn-ghost btn-sm">Edit details</a>
     </div>
@@ -15,24 +15,24 @@
     <div class="form">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:18px;">
         <div>
-          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:600;margin-bottom:4px;">Client</div>
+          <div style="color:var(--muted);margin-bottom:4px;">Client</div>
           <div style="font-weight:600;font-size:1.05rem;"><%= project.clientName || '—' %></div>
-          <% if (project.clientEmail) { %><div style="color:var(--muted);font-size:0.88rem;"><%= project.clientEmail %></div><% } %>
+          <% if (project.clientEmail) { %><div style="color:var(--muted);font-size:.95rem;"><%= project.clientEmail %></div><% } %>
         </div>
         <div>
-          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:600;margin-bottom:4px;">Current stage</div>
-          <span class="badge <%= project.stage === 'done' ? 'badge-ok' : 'badge-info' %>" style="font-size:0.9rem;"><%= stageMeta(project.stage).label %></span>
+          <div style="color:var(--muted);margin-bottom:4px;">Current stage</div>
+          <span class="badge <%= project.stage === 'done' ? 'badge-ok' : 'badge-info' %>"><%= stageMeta(project.stage).label %></span>
         </div>
         <% if (project.targetDate) { %>
           <div>
-            <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:600;margin-bottom:4px;">Target date</div>
+            <div style="color:var(--muted);margin-bottom:4px;">Target date</div>
             <div style="font-weight:600;"><%= project.targetDate %></div>
           </div>
         <% } %>
       </div>
 
       <% if (project.description) { %>
-        <p style="color:var(--ink);margin:0 0 20px;"><%= project.description %></p>
+        <p style="margin:0 0 20px;"><%= project.description %></p>
       <% } %>
 
       <h2 style="margin-top:8px;">Stage history</h2>
@@ -59,7 +59,7 @@
       <% const secs = Array.isArray(project.sections) ? project.sections : []; %>
       <% if (project.ownership) { %>
         <p style="margin:12px 0 4px;">
-          <span style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:600;">Overall ownership</span><br/>
+          <span style="color:var(--muted);">Overall ownership</span><br/>
           <span class="badge <%= project.ownership === 'Managed' ? 'badge-info' : 'badge-ok' %>" style="font-size:0.9rem;margin-top:4px;"><%= project.ownership %></span>
         </p>
       <% } %>
