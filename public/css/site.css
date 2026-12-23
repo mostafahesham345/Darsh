@@ -132,8 +132,9 @@ a.card:hover .pic { transform: translateY(-6px); }
 .app-copy > p { margin-top: 14px; }
 .store small { display: block; font-size: .85rem; font-weight: 500; color: var(--muted); }
 .btn.store { min-height: 60px; text-align: left; line-height: 1.3; }
-.shots { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x proximity; padding: 6px 4px 22px; margin-right: calc(-1 * max(24px, (100vw - 1120px) / 2)); scrollbar-width: thin; scrollbar-color: rgba(200, 216, 250, .35) transparent; }
-.shots img { flex: none; width: 224px; border-radius: 26px; scroll-snap-align: start; box-shadow: 0 0 0 1px rgba(205, 220, 255, .2); }
+/* Whole pictures only, ending at the same right edge as the page. The rest scroll sideways. */
+.shots { --show: 3; --gap: 18px; display: flex; gap: var(--gap); overflow-x: auto; scroll-snap-type: x mandatory; padding: 1px 0 20px; scrollbar-width: thin; scrollbar-color: rgba(200, 216, 250, .35) transparent; }
+.shots img { flex: none; width: calc((100% - (var(--show) - 1) * var(--gap)) / var(--show)); height: auto; border-radius: 20px; scroll-snap-align: start; border: 1px solid rgba(205, 220, 255, .2); }
 
 /* ---------- Why, facts, points ---------- */
 .why, .upcoming { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(40px, 8vw, 110px); align-items: start; }
@@ -326,7 +327,7 @@ a.cell:focus-visible { outline-offset: -4px; border-radius: 18px; }
   .intro { columns: 1; }
   .rc-slide { flex-basis: 88%; }
   .rc-slide:only-child { flex-basis: 100%; }
-  .shots { margin-right: -24px; }
+  .shots { --show: 2; --gap: 14px; }
 }
 @media (max-width: 600px) {
   .wrap { width: calc(100% - 40px); }

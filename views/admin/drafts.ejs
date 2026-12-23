@@ -1,0 +1,72 @@
+<%- include('./_head', { pageTitle: 'Drafts' }) %>
+<%
+  function when(iso) { try { return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Indiana/Indianapolis' }); } catch (_) { return ''; } }
+  function size(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round((n || 0) / 1024)) + ' KB'; }
+%>
+<div class="app-shell">
+  <%- include('./_sidebar', { active: 'drafts', adminEmail }) %>
+
+  <main class="main" id="main">
+    <div class="page-head">
+      <h1>Drafts</h1>
+      <p>Upload a draft website and get a link to send to the business.</p>
+    </div>
+
+    <% if (problem) { %><div class="alert alert-warn"><%= problem %></div><% } %>
+    <% if (error) { %><div class="alert alert-err" role="alert"><%= error %></div><% } %>
+    <% if (flash) { %>
+      <div class="alert alert-ok" role="status">Your draft is ready: <a href="/drafts/<%= flash.slug %>" target="_blank" rel="noopener"><%= base + flash.slug %></a></div>
+      <% flash.warnings.forEach(function (w) { %><div class="alert alert-warn"><strong>Check this draft.</strong> <%= w %></div><% }); %>
+    <% } %>
+
+    <form method="post" action="/admin/drafts" enctype="multipart/form-data" class="form">
+      <div class="row-2">
+        <div class="field">
+          <label for="business">Business name</label>
+          <input id="business" name="business" type="text" maxlength="80" value="<%= form.business || '' %>" required />
+        </div>
+        <div class="field">
+          <label for="slug">Web address (optional)</label>
+          <input id="slug" name="slug" type="text" maxlength="60" value="<%= form.slug || '' %>" placeholder="miller-heating" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="file">Website file</label>
+        <input id="file" name="file" type="file" accept=".html,.htm,text/html" required />
+        <div class="help">The HTML file Claude made, up to 4 MB.</div>
+      </div>
+      <div class="field">
+        <label style="display:flex;align-items:center;gap:10px;"><input type="checkbox" name="replace" value="1"<%= form.replace ? ' checked' : '' %> /> Replace the draft already at this address</label>
+      </div>
+      <div class="form-actions"><button type="submit" class="btn btn-yellow">Upload draft</button></div>
+    </form>
+
+    <% if (!drafts.length) { %>
+      <div class="form empty"><h2>No drafts yet</h2><p class="hint">Your links will show up here, with how many times each one was opened.</p></div>
+    <% } %>
+    <% drafts.forEach(function (d) { %>
+      <div class="form entry">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+          <div style="min-width:0;">
+            <strong style="font-size:1.08rem;"><%= d.business %></strong>
+            <p style="margin:4px 0;"><a href="/drafts/<%= d.slug %>" target="_blank" rel="noopener"><%= (base + d.slug).replace(/^https?:\/\//, '') %></a></p>
+            <div class="hint"><%= d.opens ? 'Opened ' + d.opens + (d.opens === 1 ? ' time' : ' times') + ', last on ' + when(d.lastOpenedAt) : 'Not opened yet' %>. Uploaded <%= when(d.updatedAt) %>, <%= size(d.bytes) %>.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-shrink:0;">
+            <button type="button" class="btn btn-ghost btn-sm" data-copy="<%= base + d.slug %>">Copy link</button>
+            <form method="post" action="/admin/drafts/<%= d.slug %>/delete" onsubmit="return confirm('Delete this draft? Its link will stop working.');"><button type="submit" class="btn btn-danger btn-sm">Delete</button></form>
+          </div>
+        </div>
+      </div>
+    <% }); %>
+  </main>
+</div>
+<script>
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-copy]'); if (!b) return;
+    navigator.clipboard.writeText(b.dataset.copy).then(function () { b.textContent = 'Copied'; }, function () { window.prompt('Copy this link:', b.dataset.copy); });
+    setTimeout(function () { b.textContent = 'Copy link'; }, 1800);
+  });
+</script>
+</body>
+</html>

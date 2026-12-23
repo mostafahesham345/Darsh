@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>Draft website for <%= draft.business %> | Darsh</title>
+  <link rel="icon" href="/images/favicon-32.png" />
+  <link rel="preload" href="/fonts/onest.woff2" as="font" type="font/woff2" crossorigin />
+  <style>
+    @font-face { font-family: Onest; src: url(/fonts/onest.woff2) format('woff2'); font-weight: 200 900; font-display: swap; }
+    * { box-sizing: border-box; } html, body { height: 100%; margin: 0; }
+    body { display: flex; flex-direction: column; height: 100dvh; background: #07162f; color: #e8edf7; font: 400 14px/1.4 Onest, system-ui, sans-serif; }
+    header { display: flex; align-items: center; gap: 16px; padding: 8px 14px 8px 18px; border-bottom: 1px solid rgba(200, 216, 250, .2); }
+    header img { display: block; width: 78px; height: auto; } p { margin: 0; flex: 1; min-width: 0; color: #bccae2; } p b { color: #fff; font-weight: 600; }
+    a.go { color: #07162f; background: linear-gradient(165deg, #fdf3bb, #f7e27e 60%); font-weight: 600; text-decoration: none; white-space: nowrap; padding: 10px 16px; border-radius: 10px; }
+    a:focus-visible { outline: 3px solid #f7e27e; outline-offset: 3px; border-radius: 8px; }
+    iframe { flex: 1; width: 100%; border: 0; background: #fff; min-height: 0; }
+    @media (max-width: 600px) { header { gap: 12px; padding: 7px 10px 7px 12px; } header > a:first-child { display: none; } p { font-size: 12.5px; } a.go { padding: 11px 13px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/" aria-label="Darsh"><img src="/images/wordmark.webp" alt="" /></a>
+    <p><b>Draft made by Darsh for <%= draft.business %>.</b> Not their official website. Booking and forms are for demonstration only.</p>
+    <% if (phone) { %><a class="go" href="<%= phone.href %>">Call us</a><% } else { %><a class="go" href="/#contact">Contact us</a><% } %>
+  </header>
+  <iframe src="/drafts/<%= draft.slug %>/view" title="Draft website for <%= draft.business %>" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+  <script>
+    (function () {
+      var left = 4;
+      var t = setInterval(function () {
+        if (document.visibilityState !== 'visible' || --left > 0) return;
+        clearInterval(t);
+        fetch('/drafts/<%= draft.slug %>/open', { method: 'POST', keepalive: true }).catch(function () {});
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>
