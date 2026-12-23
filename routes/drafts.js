@@ -14,7 +14,9 @@ async function page(req, res, extra = {}, status = 200) {
   const flash = req.session.draftFlash || null;
   delete req.session.draftFlash;
   let drafts = []; let problem = draftsProblem();
-  try { drafts = await listDrafts(); } catch (err) { console.warn('[drafts] list:', err.message); problem = problem || 'Could not read the drafts from the database.'; }
+  const list = await listDrafts();
+  drafts = list.drafts;
+  if (list.failed) { console.warn('[drafts] list:', list.failed.message); problem = problem || 'Could not read the drafts from the database.'; }
   res.status(status).render('admin/drafts', {
     adminEmail: req.session.admin.email, firebaseReady: isReady(), drafts, problem, flash,
     base: `${origin(req)}/drafts/`, error: null, warnings: [], form: {}, ...extra,

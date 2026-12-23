@@ -50,11 +50,11 @@
           <div style="min-width:0;">
             <strong style="font-size:1.08rem;"><%= d.business %></strong>
             <p style="margin:4px 0;"><a href="/drafts/<%= d.slug %>" target="_blank" rel="noopener"><%= (base + d.slug).replace(/^https?:\/\//, '') %></a></p>
-            <div class="hint"><%= d.opens ? 'Opened ' + d.opens + (d.opens === 1 ? ' time' : ' times') + ', last on ' + when(d.lastOpenedAt) : 'Not opened yet' %>. Uploaded <%= when(d.updatedAt) %>, <%= size(d.bytes) %>.</div>
+            <div class="hint"><%= d.opens ? 'Opened ' + d.opens + (d.opens === 1 ? ' time' : ' times') + ', last on ' + when(d.lastOpenedAt) : 'Not opened yet' %>. <%= d.shipped ? "Added with the website code" : "Uploaded " + when(d.updatedAt) %>, <%= size(d.bytes) %>.</div>
           </div>
           <div style="display:flex;gap:8px;flex-shrink:0;">
             <button type="button" class="btn btn-ghost btn-sm" data-copy="<%= base + d.slug %>">Copy link</button>
-            <form method="post" action="/admin/drafts/<%= d.slug %>/delete" onsubmit="return confirm('Delete this draft? Its link will stop working.');"><button type="submit" class="btn btn-danger btn-sm">Delete</button></form>
+            <% if (!d.shipped) { %><form method="post" action="/admin/drafts/<%= d.slug %>/delete" onsubmit="return confirm('Delete this draft? Its link will stop working.');"><button type="submit" class="btn btn-danger btn-sm">Delete</button></form><% } %>
           </div>
         </div>
       </div>
