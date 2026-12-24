@@ -1,0 +1,163 @@
+<%
+  /*
+   * Company pages: /about, /contact, /work and /software-developers/<city>.
+   * One template, because they share the whole shell; `kind` picks the middle.
+   * Copy: lib/company-data.js. Styles: public/css/site.css.
+   *
+   * Locals: { content, kind, page, projects, cities, featured, areas, email,
+   *           jsonLd, formToken }
+   */
+  var tel = seo.phoneParts();
+  var areaText = areas.length > 1 ? areas.slice(0, -1).join(', ') + ' and ' + areas[areas.length - 1] : areas.join('');
+%>
+<!doctype html>
+<html lang="en">
+<%- include('partials/page-head', { content: content, pageTitle: page.seoTitle, pageDescription: page.metaDescription, pagePath: page.path, jsonLd: jsonLd }) %>
+<body>
+  <%- include('partials/nav', { content: content, home: false }) %>
+
+  <main id="main">
+  <header class="page-hero">
+    <%- include('partials/dlines', { id: 'hero', cls: 'dl-hero' }) %>
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page"><%= page.crumb %></span>
+      </nav>
+      <p class="eyebrow"><%= page.eyebrow %></p>
+      <h1 class="fade"><%= page.h1 %></h1>
+      <p class="lead"><%= page.lede %></p>
+      <div class="acts">
+        <a href="#contact" class="btn btn-yellow">Start a project</a>
+        <% if (kind === 'contact' && tel) { %><a href="<%= tel.href %>" class="btn">Call <%= tel.display %></a>
+        <% } else if (kind === 'work') { %><a href="/services" class="btn">All services</a>
+        <% } else { %><a href="/work" class="btn">See our work</a><% } %>
+      </div>
+    </div>
+  </header>
+
+<% if (kind === 'about' || kind === 'city') { %>
+  <section class="section section-first">
+    <div class="wrap split">
+      <div class="prose">
+      <% if (kind === 'about') { %>
+        <h2>What we do</h2>
+        <p>Darsh is a custom software company. We build the website your customers see, the app on their phone, the booking and ordering behind it, and the dashboard you run it all from. We also write software for hardware, and automation that moves data between the tools you already use.</p>
+        <h2>How we work</h2>
+        <p>The people you talk to are the people building your software. There are no account managers in between. Scope and cost are agreed up front, and you see working pieces along the way instead of waiting for one big reveal.</p>
+        <h2>You own the result</h2>
+        <p>When a project is finished you get the source code and the documentation. Our websites come with an admin dashboard, so you can change text, photos, services and prices yourself.</p>
+        <h2>Where we are</h2>
+        <p>Darsh is based in Fishers, Indiana, and serves <% cities.forEach(function (c, i) { %><%= i === 0 ? '' : i === cities.length - 1 ? ' and ' : ', ' %><a class="link" href="<%= c.path %>"><%= c.name %></a><% }); %>.</p>
+      <% } else { %>
+        <% page.sections.forEach(function (sec) { %>
+          <h2><%= sec.title %></h2>
+          <% sec.body.forEach(function (para) { %><p><%= para %></p><% }); %>
+          <% if (sec.link) { %><p><a class="more" href="<%= sec.link.href %>"><%= sec.link.label %> <span class="arr" aria-hidden="true">→</span></a></p><% } %>
+        <% }); %>
+      <% } %>
+      </div>
+      <aside class="aside glass" data-light>
+        <h2>Darsh at a glance</h2>
+        <ul class="ticks">
+          <li>Based in Fishers, Indiana</li>
+          <li>Serves <%= areaText %></li>
+          <li>Websites, mobile apps and business software</li>
+          <li>You own the source code</li>
+        </ul>
+        <% if (tel) { %><a href="<%= tel.href %>" class="btn btn-block">Call <%= tel.display %></a><% } %>
+        <p class="note">We reply within one business day, usually faster.</p>
+      </aside>
+    </div>
+  </section>
+<% } %>
+
+<% if (kind === 'contact') { %>
+  <section class="section section-first">
+    <div class="wrap">
+      <h2 class="fade">Contact details</h2>
+      <div class="pairs">
+        <% if (tel) { %><article><h3>Phone</h3><p><a class="link" href="<%= tel.href %>"><%= tel.display %></a></p></article><% } %>
+        <% if (email) { %><article><h3>Email</h3><p><a class="link" href="mailto:<%= email %>"><%= email %></a></p></article><% } %>
+        <article><h3>Location</h3><p>Fishers, Indiana</p></article>
+        <article><h3>Areas we serve</h3><p><% cities.forEach(function (c, i) { %><%= i ? ', ' : '' %><a class="link" href="<%= c.path %>"><%= c.name %></a><% }); %></p></article>
+      </div>
+    </div>
+  </section>
+<% } %>
+
+<% if (kind === 'work') { %>
+  <section class="section section-first">
+    <div class="wrap">
+      <% projects.forEach(function (p) { %>
+      <article class="case glass" data-light id="<%= p.id %>">
+        <div class="case-head">
+          <h2><%= p.name %></h2>
+          <a class="link" href="<%= p.url %>" target="_blank" rel="noopener"><%= p.url.replace(/^https?:\/\//, '').replace(/\/$/, '') %></a>
+          <% if (p.place) { %><p><%= p.place %></p><% } %>
+          <ul class="tags"><% p.tags.forEach(function (tag) { %><li><%= tag %></li> <% }); %></ul>
+        </div>
+        <div class="prose">
+          <img class="case-shot" src="<%= p.image %>" alt="<%= p.name %> website, built by Darsh" width="1280" height="800" loading="lazy" decoding="async" />
+          <h3>The need</h3>
+          <p><%= p.need %></p>
+          <h3>What we built</h3>
+          <% p.built.forEach(function (para) { %><p><%= para %></p><% }); %>
+          <h3>Where it is now</h3>
+          <p><%= p.now %></p>
+          <% if (p.review) { %>
+          <figure class="case-quote">
+            <blockquote><p>“<%= p.review.text.replace(/[“”"\s]+$/, '') %>”</p></blockquote>
+            <figcaption><strong><%= p.review.name %></strong>, <%= p.review.role %></figcaption>
+          </figure>
+          <% } %>
+          <p><a class="more" href="<%= p.more.href %>"><%= p.more.label %> <span class="arr" aria-hidden="true">→</span></a></p>
+        </div>
+      </article>
+      <% }); %>
+    </div>
+  </section>
+<% } %>
+
+<% if (kind === 'city') { %>
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow">Services</p>
+      <h2 class="fade">What we build most for companies like yours</h2>
+      <div class="cells glass">
+        <% featured.forEach(function (s) { %>
+          <a class="cell" href="/services/<%= s.slug %>"><h3><%= s.title %></h3><p><%= s.tagline %></p></a>
+        <% }); %>
+      </div>
+      <p class="acts"><a href="/services" class="btn">All services</a></p>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap faq">
+      <div>
+        <p class="eyebrow">Questions</p>
+        <h2 class="fade">What <%= page.name %> owners ask us</h2>
+      </div>
+      <div class="faq-list">
+        <% page.faqs.forEach(function (faq, idx) { %>
+          <details<%= idx === 0 ? ' open' : '' %>>
+            <summary><h3><%= faq.q %></h3></summary>
+            <p><%= faq.a %></p>
+          </details>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+<% } %>
+
+  <%- include('partials/contact', {
+    content: content, title: content.contact.fields.title,
+    placeholder: 'A quick sketch of the problem, the timeline, and what success looks like.', formToken: formToken }) %>
+  </main>
+
+  <%- include('partials/footer', { content: content, home: false }) %>
+  <script src="<%= asset('/js/landing.js') %>" defer></script>
+</body>
+</html>

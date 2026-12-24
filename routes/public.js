@@ -21,7 +21,8 @@ import {
   getIndustryServices,
   resolveCaseStudy,
 } from '../lib/industries-data.js';
-import { buildBreadcrumbList, absoluteUrl } from '../lib/seo.js';
+import { pages as companyPages, cities, resolveProjects } from '../lib/company-data.js';
+import { buildBreadcrumbList, absoluteUrl, organizationRef, buildAreaServed, areaNames } from '../lib/seo.js';
 import { issueFormToken, checkFormToken, spamReason } from '../lib/spam.js';
 
 const router = Router();
@@ -358,9 +359,8 @@ router.get('/services/:slug', async (req, res, next) => {
  *
  * Nothing here is invented — every URL resolves, every name comes from
  * lib/industries-data.js or lib/showcase/registry.js, and nodes with no real
- * data behind them are omitted rather than filled in. Notably absent:
- * `areaServed`, for the same reason lib/seo.js refuses to emit LocalBusiness —
- * there is no service area recorded anywhere in this codebase.
+ * data behind them are omitted rather than filled in. The location and service
+ * area come from lib/seo.js, which mirrors the Google Business Profile.
  */
 function buildIndustryJsonLd({ req, industry, demos = [], linked = [] }) {
   const baseUrl = siteOrigin(req);
@@ -405,7 +405,8 @@ function buildIndustryJsonLd({ req, industry, demos = [], linked = [] }) {
     serviceType: industry.serviceType,
     url: pageUrl,
     description: industry.metaDescription,
-    provider: { '@type': 'Organization', name: brandName, url: absoluteUrl(baseUrl, '/') },
+    provider: organizationRef({ baseUrl, brandName }),
+    areaServed: buildAreaServed(),
   };
   if (linked.length) {
     service.hasOfferCatalog = {
@@ -529,6 +530,84 @@ router.get('/industries/:slug', async (req, res, next) => {
   }
 });
 
+/* ------------------------------------------------------------------------ *
+ * Company pages: /about, /contact, /work and /software-developers/<city>.
+ * All render views/company.ejs with copy from lib/company-data.js.
+ * ------------------------------------------------------------------------ */
+const COMPANY_ROUTES = [
+  ...Object.entries(companyPages),
+  ...cities.map((city) => ['city', city]),
+];
+for (const [kind, page] of COMPANY_ROUTES) {
+  router.get(page.path, async (req, res, next) => {
+    try {
+      const content = await getAllSections();
+      const baseUrl = siteOrigin(req);
+      const org = organizationRef({ baseUrl, brandName: process.env.BUSINESS_NAME || 'Darsh' });
+      const projects = kind === 'work'
+        ? resolveProjects(content.work && content.work.cards, await listApprovedReviews())
+        : [];
+
+      const trail = [{ name: 'Home', path: '/' }, { name: page.crumb, path: page.path }];
+      const main = {
+        '@context': 'https://schema.org',
+        '@type': page.type,
+        name: page.h1,
+        description: page.metaDescription,
+        url: absoluteUrl(baseUrl, page.path),
+        about: { ...org, areaServed: buildAreaServed() },
+      };
+      if (kind === 'city') {
+        main.mainEntity = {
+          '@type': 'Service',
+          name: page.h1,
+          serviceType: 'Custom software development',
+          provider: { '@id': org['@id'] },
+          areaServed: { '@type': 'City', name: `${page.name}, IN` },
+        };
+      }
+      if (projects.length) {
+        main.mainEntity = {
+          '@type': 'ItemList',
+          itemListElement: projects.map((p, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            item: {
+              '@type': 'CreativeWork',
+              name: p.name,
+              url: absoluteUrl(baseUrl, `${page.path}#${p.id}`),
+              creator: { '@id': org['@id'] },
+            },
+          })),
+        };
+      }
+      const jsonLd = [{ '@context': 'https://schema.org', ...buildBreadcrumbList({ baseUrl, trail }) }, main];
+      if (kind === 'city') {
+        jsonLd.push({
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: page.faqs.map((faq) => ({
+            '@type': 'Question',
+            name: faq.q,
+            acceptedAnswer: { '@type': 'Answer', text: faq.a },
+          })),
+        });
+      }
+
+      res.render('company', {
+        content, kind, page, projects, cities, jsonLd,
+        featured: (page.services || []).map(getService).filter(Boolean),
+        areas: areaNames(),
+        // Only the address meant for the public, never the admin login fallback.
+        email: process.env.CONTACT_EMAIL || '',
+        formToken: issueFormToken(),
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+}
+
 /* Standalone "leave a review" page — the link emailed to clients. */
 router.get('/review', (req, res) => {
   res.render('review', {
@@ -581,7 +660,7 @@ function siteOrigin(req) {
  *               A noindex URL does not belong in a sitemap: a sitemap is a
  *               request to index, and asking for the opposite of what the page
  *               says is a contradiction a crawler has to spend budget resolving.
- *   /contact, /reviews — POST-only handlers, no GET representation.
+ *   /reviews  — POST-only handler, no GET representation.
  *   /healthz  — machine endpoint.
  *   Verticals in `upcomingIndustries` — no page exists, so no URL.
  */
@@ -609,6 +688,9 @@ const SITEMAP_PAGES = [
   // be a deploy artifact, and a wrong <lastmod> is worse than none.
   { path: '/services' },
   ...services.map((service) => ({ path: `/services/${service.slug}` })),
+
+  // About, contact, case studies, and one page per city.
+  ...[...Object.values(companyPages), ...cities].map((page) => ({ path: page.path })),
 
   // The industries hub, and one page per published vertical.
   //
@@ -670,10 +752,9 @@ Disallow: /portal
 # Health check — JSON for uptime monitors, nothing to index.
 Disallow: /healthz
 
-# Form handlers. POST-only, so a crawler's GET just 404s.
+# Review form handler. POST-only, so a crawler's GET just 404s.
 # Note: this does NOT block /review (the public review page) — robots.txt
 # matches by prefix, and "/reviews" is not a prefix of "/review".
-Disallow: /contact
 Disallow: /reviews
 
 # --- Showcase demo sites: kept OUT of the index, but crawlable --------------

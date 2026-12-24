@@ -74,7 +74,8 @@
       serviceType: service.title,
       url: pageUrl,
       description: pageDescription,
-      provider: { '@type': 'Organization', name: brandName, url: baseUrl + '/' },
+      provider: seo.organizationRef({ baseUrl: baseUrl, brandName: brandName }),
+      areaServed: seo.buildAreaServed(),
     };
     if ((service.features || []).length) {
       serviceLd.hasOfferCatalog = {
@@ -134,6 +135,7 @@
     <div class="wrap">
       <div class="intro">
         <% (indexMeta.intro || []).forEach(function (para) { %><p><%= para %></p><% }); %>
+        <p>Darsh is based in Fishers, Indiana, and works with companies in <% navCities.forEach(function (c, i) { %><%= i === 0 ? '' : i === navCities.length - 1 ? ' and ' : ', ' %><a class="link" href="<%= c.path %>"><%= c.name %></a><% }); %>.</p>
       </div>
 
       <div class="cells glass">
@@ -168,6 +170,10 @@
         <% if (detail && detail.audience) { %>
           <h2><%= detail.audience.title %></h2>
           <p><%= detail.audience.body %></p>
+        <% } %>
+        <% if (detail) { %>
+          <h2>Where we work</h2>
+          <p>Darsh is based in Fishers, Indiana, and works with companies in <% navCities.forEach(function (c, i) { %><%= i === 0 ? '' : i === navCities.length - 1 ? ' and ' : ', ' %><a class="link" href="<%= c.path %>"><%= c.name %></a><% }); %>.</p>
         <% } %>
         <% if (!detail) { %>
           <h2>What it is</h2>

@@ -4,8 +4,8 @@
    *
    * It is the cheapest sitewide link to every service and industry page, which is
    * how crawlers find them and how link authority reaches them, so the lists come
-   * straight from lib/services-data.js and lib/industries-data.js (navServices and
-   * navIndustries, set on app.locals in server.js).
+   * straight from lib/services-data.js and lib/industries-data.js (navServices,
+   * navIndustries and navCities, set on app.locals in server.js).
    *
    * The Company column is the CMS footer links, plus any header link the footer
    * does not have yet: narrow headers show only four links, and nothing should be
@@ -17,6 +17,7 @@
   var ftLogo = (ft.images && ft.images.logo && ft.images.logo.url) || '/images/Logo.webp';
   var ftServices = (typeof navServices !== 'undefined' && navServices) || [];
   var ftIndustries = (typeof navIndustries !== 'undefined' && navIndustries) || [];
+  var ftCities = (typeof navCities !== 'undefined' && navCities) || [];
   var seen = { '/services': 1, '/industries': 1 };
   var ftLinks = (ft.links || []).filter(function (l) { return l && l.label && l.href; });
   ftLinks.forEach(function (l) { seen[l.href.trim().toLowerCase()] = 1; });
@@ -45,9 +46,15 @@
       <% ftIndustries.forEach(function (ind) { %><a href="/industries/<%= ind.slug %>"><%= ind.name %></a><% }); %>
       <a href="/industries">All industries</a>
     </nav>
+    <nav aria-label="Locations">
+      <h3>Locations</h3>
+      <% ftCities.forEach(function (c) { %><a href="<%= c.path %>">Software developers in <%= c.name %></a><% }); %>
+    </nav>
     <nav aria-label="Company">
       <h3>Company</h3>
-      <% ftLinks.forEach(function (link) { %><a href="<%= fHref(link.href) %>"><%= link.label %></a><% }); %>
+      <% ftLinks.forEach(function (link) { %><a href="<%= link.href === '#contact' ? '/contact' : fHref(link.href) %>"><%= link.label %></a><% }); %>
+      <a href="/about">About Darsh</a>
+      <a href="/work">Case studies</a>
       <a href="/showcase/">Design showcase</a>
     </nav>
   </div>

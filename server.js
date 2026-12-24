@@ -1,3 +1,4 @@
+import './lib/brand.js'; // First: corrects the business name before anything reads it.
 import express from 'express';
 import session from 'express-session';
 import compression from 'compression';
@@ -19,6 +20,7 @@ import showcaseRoutes from './routes/showcase.js';
 import * as seo from './lib/seo.js';
 import { services } from './lib/services-data.js';
 import { industries } from './lib/industries-data.js';
+import { cities } from './lib/company-data.js';
 import { getAllSections, defaults as defaultContent } from './lib/content.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -37,6 +39,7 @@ app.locals.seo = seo;
 // The footer on every public page links to these (views/partials/footer.ejs).
 app.locals.navServices = services.filter((s) => seo.SERVICE_PAGE_SLUGS.includes(s.slug));
 app.locals.navIndustries = industries;
+app.locals.navCities = cities;
 
 // asset('/css/site.css') → '/css/site.css?v=<file time>'. Browsers may keep CSS
 // and JS for an hour, so without this a deploy could pair new HTML with old styles.
