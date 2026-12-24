@@ -21,6 +21,7 @@ import * as seo from './lib/seo.js';
 import { services } from './lib/services-data.js';
 import { industries } from './lib/industries-data.js';
 import { cities } from './lib/company-data.js';
+import { canonicalRedirect } from './lib/site-pages.js';
 import { getAllSections, defaults as defaultContent } from './lib/content.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -51,6 +52,13 @@ app.locals.asset = (url) => {
   }
 };
 
+// Cloudinary images at the size they are shown: cld(url, 'h_180'). Other URLs
+// are returned unchanged.
+app.locals.cld = (url, size) => String(url || '').replace(
+  /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(?=v\d+\/)/,
+  `$1f_auto,q_auto,c_limit,${size}/`
+);
+
 // Gzip/Brotli every text response (HTML, CSS, JS, JSON). Must sit ahead of the
 // static and route handlers so it can wrap their writes.
 app.use(compression());
@@ -72,6 +80,14 @@ app.use(
     },
   })
 );
+
+// Private areas: never in search results. robots.txt alone only stops crawling.
+app.use(['/admin', '/portal'], (req, res, next) => {
+  res.set('X-Robots-Tag', 'noindex, nofollow');
+  next();
+});
+
+app.use(canonicalRedirect);
 
 // Showcase design library — dynamic design renderer runs BEFORE static so it
 // owns /showcase/designs/* (other /showcase/* paths fall through to static).
@@ -95,7 +111,14 @@ const MEDIA_EXTENSIONS = new Set([
 const staticOptions = {
   etag: true,
   lastModified: true,
-  setHeaders(res, filePath) {
+  setHeaders(res, filePath, stat) {
+    // asset() puts the file's own time in ?v=, so an exact match can be kept for a
+    // year. During a deploy an older server may be asked for the newer version:
+    // the times differ then, and the answer is only kept for the usual hour.
+    if (res.req.query.v === Math.floor(stat.mtimeMs).toString(36)) {
+      res.setHeader('Cache-Control', `public, max-age=${365 * ONE_DAY}, immutable`);
+      return;
+    }
     const maxAge = MEDIA_EXTENSIONS.has(path.extname(filePath).toLowerCase()) ? ONE_DAY : ONE_HOUR;
     res.setHeader('Cache-Control', `public, max-age=${maxAge}, must-revalidate`);
   },

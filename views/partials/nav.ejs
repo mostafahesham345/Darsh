@@ -11,7 +11,12 @@
    */
   var navC = content.nav || {};
   // On sub-pages, same-page anchors (#foo) point back to the home page.
-  function navHref(h) { return (!home && h && h.charAt(0) === '#') ? '/' + h : h; }
+  // Addresses on this site are lower case, so "/Industries" typed in the admin works.
+  function navHref(h) {
+    var href = String(h || '').trim();
+    if (href.charAt(0) === '#') return home ? href : '/' + href;
+    return /^\/[^?#]*$/.test(href) ? href.toLowerCase() : href;
+  }
   var logoUrl = (navC.images && navC.images.logo && navC.images.logo.url) || '/images/LogoNav.webp';
   var logoName = (typeof brandName !== 'undefined' && brandName) || 'Darsh';
   var cta = content.hero && content.hero.links && content.hero.links.primaryCta;
@@ -21,7 +26,7 @@
 <header class="nav" id="nav">
   <div class="wrap nav-bar glass-blur">
     <a href="<%= home ? '#top' : '/' %>" class="nav-logo" aria-label="<%= logoName %> home" data-cms="nav.images.logo">
-      <img src="<%= logoUrl %>" alt="<%= logoName %> logo" width="144" height="36" decoding="async" />
+      <img src="<%= cld(logoUrl, 'w_432') %>" alt="<%= logoName %> logo" width="144" height="36" decoding="async" />
     </a>
     <nav class="nav-links" id="navLinks" aria-label="Main">
       <% (navC.links || []).forEach(function (link) { if (!link || !link.label) return; %>

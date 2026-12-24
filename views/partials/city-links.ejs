@@ -1,0 +1,2 @@
+<%# "Fishers, Indianapolis, … and Westfield", each linked to its page. No locals. %>
+<% navCities.forEach(function (c, i) { %><%= i === 0 ? '' : i === navCities.length - 1 ? ' and ' : ', ' %><a class="link" href="<%= c.path %>"><%= c.name %></a><% }); -%>

@@ -18,11 +18,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
 
   <%
-    // Absolute URLs for sharing / SEO. BASE_URL is per-environment (a LAN IP in
-    // dev, the real domain on Render) so nothing is hardcoded here.
-    // TODO: cleaner would be a single `app.locals.baseUrl` set in server.js and
-    // used by every view; server.js is outside the scope of this change, so the
-    // env var is read directly for now.
+    // BASE_URL is per-environment, so no address is hardcoded here.
     var baseUrl = (process.env.BASE_URL || '').replace(/\/+$/, '');
     function absUrl(u) {
       if (!u) return '';
@@ -30,14 +26,7 @@
     }
     var pageUrl = baseUrl + '/';
     var brandName = process.env.BUSINESS_NAME || content.footer.fields.brandName || 'Darsh';
-    // Deliberately NOT the favicon: that is now a real 32x32 icon, and a 32px
-    // og:image is below every scraper's minimum, so the card would render with
-    // no image at all. `meta.images.shareImage` is the dedicated 500×500 asset.
-    var shareImageEntry = (content.meta.images && content.meta.images.shareImage) || null;
-    var shareImagePath = process.env.BUSINESS_LOGO_URL || (shareImageEntry && shareImageEntry.url) || '/images/Logo.png';
-    var shareImage = absUrl(shareImagePath);
-    // Only the bundled logo has known intrinsic dimensions (500×500).
-    var shareImageIsLogo = /\/Logo\.png$/i.test(shareImagePath);
+    var share = seo.shareImage(content, baseUrl);
   %>
 
   <link rel="canonical" href="<%= pageUrl %>" />
@@ -48,19 +37,19 @@
   <meta property="og:title" content="<%= content.meta.fields.title %>" />
   <meta property="og:description" content="<%= content.meta.fields.description %>" />
   <meta property="og:url" content="<%= pageUrl %>" />
-  <meta property="og:image" content="<%= shareImage %>" />
-  <meta property="og:image:alt" content="<%= brandName %> logo" />
-  <% if (shareImageIsLogo) { %>
-  <meta property="og:image:width" content="500" />
-  <meta property="og:image:height" content="500" />
+  <meta property="og:image" content="<%= share.url %>" />
+  <meta property="og:image:alt" content="<%= brandName %>, custom software in Fishers, Indiana" />
+  <% if (share.width && share.height) { %>
+  <meta property="og:image:width" content="<%= share.width %>" />
+  <meta property="og:image:height" content="<%= share.height %>" />
   <% } %>
 
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="<%= content.meta.fields.title %>" />
   <meta name="twitter:description" content="<%= content.meta.fields.description %>" />
-  <meta name="twitter:image" content="<%= shareImage %>" />
-  <meta name="twitter:image:alt" content="<%= brandName %> logo" />
+  <meta name="twitter:image" content="<%= share.url %>" />
+  <meta name="twitter:image:alt" content="<%= brandName %>, custom software in Fishers, Indiana" />
 
   <%
     // Structured data — driven by the same CMS content as the tags above, but
@@ -88,9 +77,7 @@
     var contactEmail = process.env.CONTACT_EMAIL || process.env.ADMIN_EMAIL || '';
     var approvedReviews = (typeof reviews !== 'undefined' && Array.isArray(reviews)) ? reviews : [];
     // Aggregate of the approved reviews this page renders — null when there
-    // are none, and nothing is claimed in that case. Also drives the visible
-    // rating line in the #reviews section, so the markup always matches
-    // something a human can read on the page.
+    // are none, and nothing is claimed in that case. Shown in #reviews.
     var reviewSummary = seoLib ? seoLib.summarizeReviews(approvedReviews) : null;
     var servicePageSlugs = seoLib ? seoLib.SERVICE_PAGE_SLUGS : [];
     var linkedServices = (typeof services !== 'undefined' && Array.isArray(services))
@@ -104,11 +91,10 @@
       brandName: brandName,
       description: content.meta.fields.description,
       slogan: process.env.BUSINESS_TAGLINE || content.footer.fields.brandTagline,
-      logoUrl: shareImage,
+      logoUrl: absUrl(process.env.BUSINESS_LOGO_URL || '/images/Logo.png'),
       contactEmail: contactEmail,
       sameAs: seoLib.collectSameAs(content.footer),
       services: (typeof services !== 'undefined' && services) || [],
-      reviewSummary: reviewSummary,
     })) %>
   </script>
   <% } %>
@@ -174,9 +160,9 @@
     if (card.image && card.image.url) return card.image.url;
     return LOCAL_SHOTS[hostKey(card.url)] || '';
   }
-  // Small copies for phones (scripts/make-images.mjs).
+  // Small copies for phones.
   function srcset(src) {
-    return /^\/images\/work-[\w-]+\.webp$/.test(src) ? src.replace(/\.webp$/, '-640.webp') + ' 640w, ' + src + ' 1280w' : '';
+    return /^\/images\/work-[\w-]+\.webp$/.test(src) ? src.replace(/\.webp$/, '-640.webp') + ' 640w, ' + src.replace(/\.webp$/, '-960.webp') + ' 960w, ' + src + ' 1280w' : '';
   }
   // A card whose URL is an App Store / Play link is still shown, just without
   // a host-matched screenshot.
@@ -218,7 +204,7 @@
         <p><%= (content.brands.fields && content.brands.fields.title) || 'Brands we worked with' %></p>
         <div class="brands-logos">
           <% brandLogos.forEach(function (b) { %>
-            <img src="<%= b.image.url %>" alt="<%= b.name ? b.name + ' logo' : '' %>" width="60" height="60" loading="lazy" decoding="async" />
+            <img src="<%= cld(b.image.url, 'h_180') %>" alt="<%= b.name ? b.name + ' logo' : '' %>" width="60" height="60" loading="lazy" decoding="async" />
           <% }); %>
         </div>
       </div>
@@ -258,7 +244,7 @@
             <<%= tag %> class="card"<% if (href) { %> href="<%= href %>" target="_blank" rel="noopener"<% } %>>
               <div class="pic">
                 <% if (img) { %>
-                  <img src="<%= img %>"<% if (set) { %> srcset="<%= set %>" sizes="(max-width: 600px) 90vw, (max-width: 1168px) 45vw, 515px"<% } %> alt="<%= card.title %> — built by <%= brandName %>" width="<%= (card.image && card.image.width) || 1280 %>" height="<%= (card.image && card.image.height) || 800 %>" loading="lazy" decoding="async" />
+                  <img src="<%= img %>"<% if (set) { %> srcset="<%= set %>" sizes="(max-width: 600px) 90vw, (max-width: 1168px) 45vw, 515px"<% } %> alt="<%= card.title %> website, built by <%= brandName %>" width="<%= (card.image && card.image.width) || 1280 %>" height="<%= (card.image && card.image.height) || 800 %>" loading="lazy" decoding="async" />
                 <% } else { %>
                   <div class="pic-title" aria-hidden="true"><%= card.title %></div>
                 <% } %>
@@ -358,9 +344,7 @@
         <p class="eyebrow">Reviews</p>
         <h2 class="fade">Loved by the people we build for.</h2>
         <%
-          /* The visible half of the AggregateRating markup in <head>: computed
-             from the same approved reviews listed below, so the two always
-             match. No reviews, no line. */
+          /* Computed from the approved reviews listed below. No reviews, no line. */
         %>
         <% if (reviewSummary) { %>
         <p class="reviews-aggregate">
@@ -397,6 +381,20 @@
       </div>
     </section>
 
+    <!-- WHO AND WHERE -->
+    <section class="section" id="areas">
+      <div class="wrap why">
+        <div>
+          <p class="eyebrow">Who we are</p>
+          <h2 class="fade">A software company in Fishers, Indiana</h2>
+        </div>
+        <div class="prose">
+          <p>Darsh is a small custom software company based in Fishers. We work with companies in <%- include('partials/city-links') %> and the rest of <a class="link" href="/software-developers">Hamilton County and Central Indiana</a>.</p>
+          <p>The people you talk to are the people building your software, and you own the source code when it is done. Read more <a class="link" href="/about">about Darsh</a>, or see our <a class="link" href="/faq">answers to common questions</a>.</p>
+        </div>
+      </div>
+    </section>
+
     <!-- CONTACT -->
     <%- include('partials/contact', {
       content: content, title: (content.contact && content.contact.fields.title) || '',
@@ -412,7 +410,7 @@
 
   <% if (firebaseWebConfig && firebaseReady) { %>
     <script>window.__FIREBASE_WEB__ = <%- JSON.stringify(firebaseWebConfig) %>;</script>
-    <script type="module" src="/js/cms-live.js"></script>
+    <script type="module" src="<%= asset('/js/cms-live.js') %>"></script>
   <% } %>
 
   <script src="<%= typeof asset === 'function' ? asset('/js/landing.js') : '/js/landing.js' %>" defer></script>

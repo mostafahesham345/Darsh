@@ -2,7 +2,7 @@
   /* 404 and 500 pages. Locals: { code, content }. noindex, and the status code is
      set by server.js, so search engines drop the URL. */
   var missing = code === 404;
-  var pageTitle = (missing ? 'Page not found' : 'Something went wrong') + ' — ' + (process.env.BUSINESS_NAME || 'Darsh');
+  var pageTitle = (missing ? 'Page not found' : 'Something went wrong') + ' | ' + (process.env.BUSINESS_NAME || 'Darsh');
 %>
 <!doctype html>
 <html lang="en">

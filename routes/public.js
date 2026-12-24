@@ -21,8 +21,9 @@ import {
   getIndustryServices,
   resolveCaseStudy,
 } from '../lib/industries-data.js';
-import { pages as companyPages, cities, resolveProjects } from '../lib/company-data.js';
-import { buildBreadcrumbList, absoluteUrl, organizationRef, buildAreaServed, areaNames } from '../lib/seo.js';
+import { pages as companyPages, cities, region, projects as allProjects, faqGroups, resolveProjects } from '../lib/company-data.js';
+import { absoluteUrl, areaNames, buildItemList, buildPageGraph, buildService } from '../lib/seo.js';
+import { SITE_PAGES } from '../lib/site-pages.js';
 import { issueFormToken, checkFormToken, spamReason } from '../lib/spam.js';
 
 const router = Router();
@@ -59,8 +60,7 @@ function firebaseWebConfig() {
 
 router.get('/', async (req, res, next) => {
   try {
-    const content = await getAllSections();
-    const reviews = await listApprovedReviews();
+    const [content, reviews] = await Promise.all([getAllSections(), listApprovedReviews()]);
 
     // New-visitor detection: a long-lived cookie means refreshes (and return
     // visits) are NOT counted as new visitors.
@@ -271,24 +271,12 @@ router.post('/reviews', async (req, res) => {
  * why one template serves both the index and the detail pages.
  * ------------------------------------------------------------------------ */
 
-/**
- * Other services to link to from a detail page. Starts at the entry *after*
- * the current one and wraps, so the internal links form a rotating ring rather
- * than every page pointing at the same first three.
- */
-function relatedServices(slug, count = 3) {
-  const idx = services.findIndex((s) => s.slug === slug);
-  if (idx < 0) return services.slice(0, count);
-  const out = [];
-  for (let i = 1; i < services.length && out.length < count; i += 1) {
-    out.push(services[(idx + i) % services.length]);
-  }
-  return out;
-}
+const brand = () => process.env.BUSINESS_NAME || 'Darsh';
 
 router.get('/services', async (req, res, next) => {
   try {
     const content = await getAllSections();
+    const path = '/services';
     res.render('service', {
       content,
       services,
@@ -297,6 +285,19 @@ router.get('/services', async (req, res, next) => {
       service: null, // index mode
       detail: null,
       related: [],
+      examples: [],
+      region,
+      jsonLd: [buildPageGraph({
+        baseUrl: siteOrigin(req),
+        brandName: brand(),
+        page: { path, type: 'CollectionPage', name: servicesIndexMeta.title, description: servicesIndexMeta.metaDescription },
+        trail: [{ name: 'Home', path: '/' }, { name: 'Services', path }],
+        mainEntity: buildItemList({
+          baseUrl: siteOrigin(req),
+          name: `Software services by ${brand()}`,
+          items: services.map((s) => ({ name: s.title, path: `/services/${s.slug}` })),
+        }),
+      })],
       formToken: issueFormToken(),
     });
   } catch (err) {
@@ -313,14 +314,39 @@ router.get('/services/:slug', async (req, res, next) => {
     if (!service) return next();
 
     const content = await getAllSections();
+    const detail = getServiceDetail(service.slug);
+    const baseUrl = siteOrigin(req);
+    const path = `/services/${service.slug}`;
+    const serviceNode = buildService({
+      baseUrl,
+      path,
+      name: service.title,
+      description: detail.answer,
+      features: service.features,
+    });
+    // Example projects come from the CMS work cards, so a removed card is not shown.
+    const live = resolveProjects(content.work && content.work.cards);
     res.render('service', {
       content,
       services,
       servicesMeta,
       indexMeta: servicesIndexMeta,
       service,
-      detail: getServiceDetail(service.slug),
-      related: relatedServices(service.slug),
+      detail,
+      related: detail.related.map(getService).filter(Boolean),
+      examples: detail.examples
+        .map((e) => ({ ...e, project: live.find((p) => p.id === e.id) }))
+        .filter((e) => e.project),
+      region,
+      jsonLd: [buildPageGraph({
+        baseUrl,
+        brandName: brand(),
+        page: { path, name: detail.h1, description: detail.metaDescription },
+        trail: [{ name: 'Home', path: '/' }, { name: 'Services', path: '/services' }, { name: service.title, path }],
+        mainEntity: { '@id': serviceNode['@id'] },
+        faqs: detail.faqs,
+        extra: [serviceNode],
+      })],
       formToken: issueFormToken(),
     });
   } catch (err) {
@@ -364,111 +390,50 @@ router.get('/services/:slug', async (req, res, next) => {
  */
 function buildIndustryJsonLd({ req, industry, demos = [], linked = [] }) {
   const baseUrl = siteOrigin(req);
-  const brandName = process.env.BUSINESS_NAME || 'Darsh';
-  const isIndex = !industry;
-  const pagePath = isIndex ? '/industries' : `/industries/${industry.slug}`;
-  const pageUrl = absoluteUrl(baseUrl, pagePath);
+  const brandName = brand();
+  const home = { name: 'Home', path: '/' };
+  const hub = { name: 'Industries', path: '/industries' };
 
-  const nodes = [];
-
-  const trail = [
-    { name: 'Home', path: '/' },
-    { name: 'Industries', path: '/industries' },
-  ];
-  if (!isIndex) trail.push({ name: industry.name, path: pagePath });
-  const breadcrumb = buildBreadcrumbList({ baseUrl, trail });
-  // buildBreadcrumbList() returns a bare node so it can be dropped into a
-  // @graph; these pages emit one <script> per node, so each needs its own
-  // @context.
-  if (breadcrumb) nodes.push({ '@context': 'https://schema.org', ...breadcrumb });
-
-  if (isIndex) {
-    nodes.push({
-      '@context': 'https://schema.org',
-      '@type': 'ItemList',
-      name: `Industries ${brandName} builds for`,
-      itemListElement: industries.map((item, i) => ({
-        '@type': 'ListItem',
-        position: i + 1,
-        name: item.name,
-        url: absoluteUrl(baseUrl, `/industries/${item.slug}`),
-      })),
-    });
-    return nodes;
+  if (!industry) {
+    return [buildPageGraph({
+      baseUrl,
+      brandName,
+      page: { path: hub.path, type: 'CollectionPage', name: industriesIndexMeta.title, description: industriesIndexMeta.metaDescription },
+      trail: [home, hub],
+      mainEntity: buildItemList({
+        baseUrl,
+        name: `Industries ${brandName} builds for`,
+        items: industries.map((item) => ({ name: item.name, path: `/industries/${item.slug}` })),
+      }),
+    })];
   }
 
-  const service = {
-    '@context': 'https://schema.org',
-    '@type': 'Service',
+  const path = `/industries/${industry.slug}`;
+  const service = buildService({
+    baseUrl,
+    path,
     name: `${industry.name} website design and software`,
-    // The phrase the page is actually written to win, verbatim.
-    serviceType: industry.serviceType,
-    url: pageUrl,
+    type: industry.serviceType,
     description: industry.metaDescription,
-    provider: organizationRef({ baseUrl, brandName }),
-    areaServed: buildAreaServed(),
-  };
-  if (linked.length) {
-    service.hasOfferCatalog = {
-      '@type': 'OfferCatalog',
-      name: `Software for ${industry.name} companies`,
-      itemListElement: linked.map((s) => ({
-        '@type': 'Offer',
-        itemOffered: {
-          '@type': 'Service',
-          name: s.title,
-          description: s.note || s.tagline,
-          url: absoluteUrl(baseUrl, s.path),
-        },
-      })),
-    };
-  }
-  nodes.push(service);
-
+    features: linked.map((s) => s.title),
+  });
+  const extra = [service];
   if (demos.length) {
-    nodes.push({
-      '@context': 'https://schema.org',
-      '@type': 'ItemList',
+    extra.push(buildItemList({
+      baseUrl,
       name: `${industry.name} website designs by ${brandName}`,
-      // itemListOrder is unordered on purpose: these are five alternatives, not
-      // a ranking, and the page does not present them as one.
-      itemListOrder: 'https://schema.org/ItemListUnordered',
-      numberOfItems: demos.length,
-      itemListElement: demos.map((demo, i) => ({
-        '@type': 'ListItem',
-        position: i + 1,
-        name: demo.name,
-        description: demo.note || demo.blurb,
-        url: absoluteUrl(baseUrl, demo.url),
-      })),
-    });
+      items: demos.map((demo) => ({ name: demo.name, path: demo.url })),
+    }));
   }
-
-  /*
-   * FAQPage. Worth being clear about what this is and is not doing: since
-   * Google's August 2023 change, FAQ rich results are shown only for
-   * well-known government and health sites, so this will not produce an
-   * expandable FAQ in the SERP for an agency site and should not be sold as
-   * one. It is emitted because it is an accurate machine-readable description
-   * of content the page genuinely renders, which is what the crawlers behind
-   * AI answers and non-Google engines read. The markup matches the visible
-   * <details> blocks question-for-question — no hidden extras, no invented
-   * questions.
-   */
-  const faqs = industry.faqs || [];
-  if (faqs.length) {
-    nodes.push({
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: faqs.map((faq) => ({
-        '@type': 'Question',
-        name: faq.q,
-        acceptedAnswer: { '@type': 'Answer', text: faq.a },
-      })),
-    });
-  }
-
-  return nodes;
+  return [buildPageGraph({
+    baseUrl,
+    brandName,
+    page: { path, name: industry.h1, description: industry.metaDescription },
+    trail: [home, hub, { name: industry.name, path }],
+    mainEntity: { '@id': service['@id'] },
+    faqs: industry.faqs || [],
+    extra,
+  })];
 }
 
 router.get('/industries', async (req, res, next) => {
@@ -531,71 +496,79 @@ router.get('/industries/:slug', async (req, res, next) => {
 });
 
 /* ------------------------------------------------------------------------ *
- * Company pages: /about, /contact, /work and /software-developers/<city>.
+ * Company pages: /about, /contact, /work, /work/<case study>, /faq, the area
+ * hub at /software-developers and /software-developers/<city>.
  * All render views/company.ejs with copy from lib/company-data.js.
  * ------------------------------------------------------------------------ */
 const COMPANY_ROUTES = [
   ...Object.entries(companyPages),
+  ['region', region],
   ...cities.map((city) => ['city', city]),
+  ...allProjects.filter((p) => p.caseStudy).map((p) => ['case', { ...p.caseStudy, projectId: p.id }]),
 ];
+
+/** Where a company page sits, for its breadcrumb trail. */
+function companyTrail(kind, page) {
+  const parents = {
+    city: [{ name: region.crumb, path: region.path }],
+    case: [{ name: companyPages.work.crumb, path: companyPages.work.path }],
+  };
+  return [{ name: 'Home', path: '/' }, ...(parents[kind] || []), { name: page.crumb, path: page.path }];
+}
+
 for (const [kind, page] of COMPANY_ROUTES) {
   router.get(page.path, async (req, res, next) => {
     try {
-      const content = await getAllSections();
+      const [content, reviews] = await Promise.all([
+        getAllSections(),
+        kind === 'work' ? listApprovedReviews() : [],
+      ]);
       const baseUrl = siteOrigin(req);
-      const org = organizationRef({ baseUrl, brandName: process.env.BUSINESS_NAME || 'Darsh' });
-      const projects = kind === 'work'
-        ? resolveProjects(content.work && content.work.cards, await listApprovedReviews())
-        : [];
+      const org = { '@id': `${baseUrl}/#organization` };
+      const live = ['work', 'case'].includes(kind) ? resolveProjects(content.work && content.work.cards, reviews) : [];
+      const project = live.find((p) => p.id === page.projectId) || null;
+      // Its work card was removed in the admin.
+      if (kind === 'case' && !project) return res.redirect(302, companyPages.work.path);
 
-      const trail = [{ name: 'Home', path: '/' }, { name: page.crumb, path: page.path }];
-      const main = {
-        '@context': 'https://schema.org',
-        '@type': page.type,
-        name: page.h1,
-        description: page.metaDescription,
-        url: absoluteUrl(baseUrl, page.path),
-        about: { ...org, areaServed: buildAreaServed() },
-      };
-      if (kind === 'city') {
-        main.mainEntity = {
-          '@type': 'Service',
-          name: page.h1,
-          serviceType: 'Custom software development',
-          provider: { '@id': org['@id'] },
-          areaServed: { '@type': 'City', name: `${page.name}, IN` },
-        };
-      }
-      if (projects.length) {
-        main.mainEntity = {
+      const extra = [];
+      let mainEntity;
+      if (kind === 'work') {
+        mainEntity = {
           '@type': 'ItemList',
-          itemListElement: projects.map((p, i) => ({
+          itemListElement: live.map((p, i) => ({
             '@type': 'ListItem',
             position: i + 1,
-            item: {
-              '@type': 'CreativeWork',
-              name: p.name,
-              url: absoluteUrl(baseUrl, `${page.path}#${p.id}`),
-              creator: { '@id': org['@id'] },
-            },
+            item: { '@type': 'CreativeWork', name: p.name, url: absoluteUrl(baseUrl, p.caseStudy ? p.caseStudy.path : `${page.path}#${p.id}`), creator: org },
           })),
         };
-      }
-      const jsonLd = [{ '@context': 'https://schema.org', ...buildBreadcrumbList({ baseUrl, trail }) }, main];
-      if (kind === 'city') {
-        jsonLd.push({
-          '@context': 'https://schema.org',
-          '@type': 'FAQPage',
-          mainEntity: page.faqs.map((faq) => ({
-            '@type': 'Question',
-            name: faq.q,
-            acceptedAnswer: { '@type': 'Answer', text: faq.a },
-          })),
+      } else if (kind === 'case') {
+        mainEntity = { '@type': 'CreativeWork', name: project.name, description: page.metaDescription, url: project.url, creator: org };
+      } else if (kind === 'region') {
+        mainEntity = buildItemList({ baseUrl, name: page.h1, items: cities.map((c) => ({ name: c.name, path: c.path })) });
+      } else if (kind === 'city') {
+        const service = buildService({
+          baseUrl,
+          path: page.path,
+          name: page.h1,
+          type: 'Custom software development',
+          description: page.metaDescription,
+          areas: [{ '@type': 'City', name: `${page.name}, IN` }],
         });
+        extra.push(service);
+        mainEntity = { '@id': service['@id'] };
       }
 
+      const trail = companyTrail(kind, page);
+      const faqs = kind === 'faq' ? faqGroups.flatMap((g) => g.items) : page.faqs || [];
       res.render('company', {
-        content, kind, page, projects, cities, jsonLd,
+        content, kind, page, trail, project, region, cities, faqGroups,
+        projects: live,
+        jsonLd: [buildPageGraph({
+          baseUrl,
+          brandName: brand(),
+          page: { path: page.path, type: page.type, name: page.h1, description: page.metaDescription },
+          trail, faqs, mainEntity, extra,
+        })],
         featured: (page.services || []).map(getService).filter(Boolean),
         areas: areaNames(),
         // Only the address meant for the public, never the admin login fallback.
@@ -646,68 +619,6 @@ function siteOrigin(req) {
   return raw.trim().replace(/\/+$/, '');
 }
 
-/*
- * Pages we actually want indexed.
- *
- * Deliberately NOT here:
- *   /review   — views/review.ejs sets <meta name="robots" content="noindex">.
- *               It's a per-client link emailed after a project, not a landing
- *               page. It stays crawlable in robots.txt on purpose: blocking it
- *               there would stop crawlers from ever reading the noindex tag.
- *   /showcase/designs/* — the generated demos. Each one serves
- *               <meta name="robots" content="noindex, follow"> from
- *               routes/showcase.js, so they are crawlable but not indexable.
- *               A noindex URL does not belong in a sitemap: a sitemap is a
- *               request to index, and asking for the opposite of what the page
- *               says is a contradiction a crawler has to spend budget resolving.
- *   /reviews  — POST-only handler, no GET representation.
- *   /healthz  — machine endpoint.
- *   Verticals in `upcomingIndustries` — no page exists, so no URL.
- */
-const SITEMAP_PAGES = [
-  { path: '/', lastmod: contentLastModified },
-
-  // The showcase landing gallery (public/showcase/index.html) — a real,
-  // Darsh-branded marketing page with its own title/description, linked from
-  // the homepage's "Why Darsh" section and the footer. Distinct from the
-  // generated demo sites under /showcase/designs/*, which carry a page-level
-  // noindex instead (see the note above).
-  // No <lastmod>: it's a checked-in static file, and its mtime is a deploy
-  // artifact (it changes on every clone), not a real content-edit date.
-  { path: '/showcase/' },
-
-  // The services index, and one page per service.
-  //
-  // Generated from the same `services` array the pages themselves render from,
-  // so adding a service to lib/services-data.js adds its page AND its sitemap
-  // entry in one edit — the two can't drift apart.
-  //
-  // No <lastmod> on any of them, for the same reason as /showcase/ above: this
-  // copy lives in a checked-in source file rather than the Firestore CMS, so
-  // there is no genuine content-edit timestamp to report. An mtime here would
-  // be a deploy artifact, and a wrong <lastmod> is worse than none.
-  { path: '/services' },
-  ...services.map((service) => ({ path: `/services/${service.slug}` })),
-
-  // About, contact, case studies, and one page per city.
-  ...[...Object.values(companyPages), ...cities].map((page) => ({ path: page.path })),
-
-  // The industries hub, and one page per published vertical.
-  //
-  // Generated from the same `industries` array the pages render from, for the
-  // same reason as the services block above: adding a vertical to
-  // lib/industries-data.js adds its route AND its sitemap entry in one edit.
-  // Verticals in `upcomingIndustries` are deliberately NOT here — they have no
-  // page, and listing a URL that 404s is the fastest way to lose a crawler's
-  // trust in the whole file.
-  //
-  // No <lastmod>, same reasoning as above: the copy lives in a checked-in
-  // source file, not the Firestore CMS, so there is no genuine content-edit
-  // timestamp and a file mtime would just be a deploy artifact.
-  { path: '/industries' },
-  ...industries.map((industry) => ({ path: `/industries/${industry.slug}` })),
-];
-
 /**
  * Newest updatedAt across the Firestore CMS sections that render the homepage.
  * lib/content.js stamps updatedAt on every saveSection(), so this is a genuine
@@ -733,6 +644,12 @@ async function contentLastModified() {
   }
 }
 
+/* IndexNow (Bing and others) proves ownership by reading this key. See scripts/indexnow.js. */
+const indexNowKey = process.env.INDEXNOW_KEY || '';
+if (/^[A-Za-z0-9-]{8,128}$/.test(indexNowKey)) {
+  router.get(`/${indexNowKey}.txt`, (req, res) => res.type('text/plain').send(indexNowKey));
+}
+
 router.get('/robots.txt', (req, res) => {
   const origin = siteOrigin(req);
 
@@ -746,8 +663,10 @@ Allow: /
 # quotes, projects, leads, reviews) — session-gated, never public.
 Disallow: /admin
 
-# Client portal — magic-link auth, private invoices and contracts.
+# Client portal — magic-link auth, private invoices and contracts. The sign-in
+# page may be fetched so crawlers can read that it is noindex.
 Disallow: /portal
+Allow: /portal/login$
 
 # Health check — JSON for uptime monitors, nothing to index.
 Disallow: /healthz
@@ -799,12 +718,16 @@ router.get('/sitemap.xml', async (req, res, next) => {
   try {
     const origin = siteOrigin(req);
 
-    const entries = await Promise.all(
-      SITEMAP_PAGES.map(async (page) => {
-        const lastmod = page.lastmod ? await page.lastmod() : null;
-        return { loc: `${origin}${page.path}`, lastmod };
-      })
-    );
+    const cms = await contentLastModified();
+    const cmsDate = cms ? cms.toISOString().slice(0, 10) : '';
+    // A case study is only live while its work card is.
+    const { work } = await getAllSections();
+    const live = resolveProjects(work && work.cards).map((p) => p.id);
+    const hidden = allProjects.filter((p) => p.caseStudy && !live.includes(p.id)).map((p) => p.caseStudy.path);
+    const entries = SITE_PAGES.filter((p) => !hidden.includes(p.path)).map(({ path, updated = '' }) => ({
+      loc: `${origin}${path}`,
+      lastmod: path === '/' && cmsDate > updated ? cmsDate : updated,
+    }));
     /*
      * <changefreq> and <priority> are omitted on purpose: Google ignores both
      * outright, and with a handful of URLs a relative priority says nothing a
@@ -815,7 +738,7 @@ router.get('/sitemap.xml', async (req, res, next) => {
     const urls = entries
       .map(({ loc, lastmod }) => {
         const lastmodTag = lastmod
-          ? `\n    <lastmod>${lastmod.toISOString().slice(0, 10)}</lastmod>`
+          ? `\n    <lastmod>${lastmod}</lastmod>`
           : '';
         return `  <url>\n    <loc>${escapeHtml(loc)}</loc>${lastmodTag}\n  </url>`;
       })

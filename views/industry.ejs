@@ -59,7 +59,7 @@
   // Titles in lib/industries-data.js carry no brand — it is appended here from
   // the same BUSINESS_NAME the rest of the site uses, exactly as
   // views/service.ejs does, so renaming the business stays a one-env change.
-  var pageTitle = (isIndex ? indexMeta.seoTitle : industry.seoTitle) + ' — ' + brandName;
+  var pageTitle = (isIndex ? indexMeta.seoTitle : industry.seoTitle) + ' | ' + brandName;
   var pageDescription = isIndex ? indexMeta.metaDescription : industry.metaDescription;
 
   var contactPlaceholder = isIndex
@@ -166,7 +166,7 @@
           <% if ((industry.faqs || []).length) { %><li><a href="#faq">Questions we get asked</a></li><% } %>
         </ul>
         <a href="#contact" class="btn btn-block">Talk about your project</a>
-        <p class="note">We reply within one business day — usually faster.</p>
+        <p class="note">We reply within one business day, usually faster.</p>
       </aside>
     </div>
   </section>

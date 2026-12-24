@@ -1,6 +1,6 @@
 <%
   /* ===========================================================================
-     Service pages — GET /services and GET /services/:slug
+     Service pages: GET /services and GET /services/:slug
      ---------------------------------------------------------------------------
      One template, two modes, because both pages share the whole shell (head,
      nav, hero, contact, footer) and only the middle differs:
@@ -8,93 +8,30 @@
        service == null  →  the index at /services
        service != null  →  the detail page at /services/<slug>
 
+     Copy: lib/services-data.js (the block comment there lists every field).
      Styles: public/css/darsh.css (design system) + public/css/site.css.
 
      Locals (see routes/public.js):
        content   CMS sections               service   one entry from `services`, or null
        services  full service list          detail    long-form copy for `service`, or null
-       indexMeta servicesIndexMeta          related    other services to link to
+       indexMeta servicesIndexMeta          related   other services to link to
+       examples  [{ text, project }]        region    the "areas we serve" page
+       jsonLd    structured data, already assembled
      =========================================================================== */
 
   var isIndex = !service;
-
-  var baseUrl = (process.env.BASE_URL || '').replace(/\/+$/, '');
   var brandName = process.env.BUSINESS_NAME || content.footer.fields.brandName || 'Darsh';
-
   var pagePath = isIndex ? '/services' : '/services/' + service.slug;
-  var pageUrl = baseUrl + pagePath;
 
-  // Titles in lib/services-data.js carry no brand — it is appended here, from
-  // the same BUSINESS_NAME the rest of the site uses, so renaming the business
-  // is one env change rather than an edit to a dozen strings.
-  var pageTitle = (isIndex
-    ? indexMeta.seoTitle
-    : ((detail && detail.seoTitle) || service.title)) + ' — ' + brandName;
-
-  var pageDescription = isIndex
-    ? indexMeta.metaDescription
-    : ((detail && detail.metaDescription) || (service.tagline + ' Custom ' + service.title + ' software built and handed over by ' + brandName + '.'));
-
-  /* --- Structured data ------------------------------------------------------
-     Service + BreadcrumbList only. Organization / LocalBusiness are site-wide
-     and belong on the home page, so search engines see one definition of the
-     business rather than a copy per page. `provider` below is a plain reference
-     inside the Service node, not a second Organization definition. */
-  var jsonLd = [];
-
-  var crumbs = [{ name: 'Home', item: baseUrl + '/' }, { name: 'Services', item: baseUrl + '/services' }];
-  if (!isIndex) crumbs.push({ name: service.title, item: pageUrl });
-  jsonLd.push({
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: crumbs.map(function (c, i) {
-      return { '@type': 'ListItem', position: i + 1, name: c.name, item: c.item };
-    }),
-  });
-
-  if (isIndex) {
-    jsonLd.push({
-      '@context': 'https://schema.org',
-      '@type': 'ItemList',
-      name: 'Software services by ' + brandName,
-      itemListElement: services.map(function (s, i) {
-        return {
-          '@type': 'ListItem',
-          position: i + 1,
-          name: s.title,
-          url: baseUrl + '/services/' + s.slug,
-        };
-      }),
-    });
-  } else {
-    var serviceLd = {
-      '@context': 'https://schema.org',
-      '@type': 'Service',
-      name: service.title,
-      serviceType: service.title,
-      url: pageUrl,
-      description: pageDescription,
-      provider: seo.organizationRef({ baseUrl: baseUrl, brandName: brandName }),
-      areaServed: seo.buildAreaServed(),
-    };
-    if ((service.features || []).length) {
-      serviceLd.hasOfferCatalog = {
-        '@type': 'OfferCatalog',
-        name: service.title + ' — what’s included',
-        itemListElement: service.features.map(function (f) {
-          return { '@type': 'Offer', itemOffered: { '@type': 'Service', name: f } };
-        }),
-      };
-    }
-    jsonLd.push(serviceLd);
-  }
-
+  // Titles in lib/services-data.js carry no brand: it is appended here.
+  var pageTitle = (isIndex ? indexMeta.seoTitle : detail.seoTitle) + ' | ' + brandName;
+  var pageDescription = isIndex ? indexMeta.metaDescription : detail.metaDescription;
   var featureNotes = (detail && detail.featureNotes) || {};
   // Service names keep their own casing ("AI & Automation" must not become
   // "ai & automation"), so they are interpolated verbatim, never lower-cased.
   var contactPlaceholder = isIndex
     ? 'A quick sketch of the problem, the timeline, and what success looks like.'
-    : 'What you need from ' + service.title + ' — the problem, the timeline, and what success looks like.';
+    : 'What you have today, what is not working, and what you would like instead.';
 %>
 <!doctype html>
 <html lang="en">
@@ -119,7 +56,7 @@
         <% } %>
       </nav>
       <p class="eyebrow"><%= isIndex ? indexMeta.eyebrow : servicesMeta.eyebrow %></p>
-      <h1 class="fade"><%= isIndex ? indexMeta.title : service.title %></h1>
+      <h1 class="fade"><%= isIndex ? indexMeta.title : detail.h1 %></h1>
       <p class="lead"><%= isIndex ? indexMeta.lede : service.tagline %></p>
       <div class="acts">
         <a href="#contact" class="btn btn-yellow">Start a project</a>
@@ -159,26 +96,25 @@
   <section class="section section-first">
     <div class="wrap split">
       <div class="prose">
-        <% if (detail && (detail.intro || []).length) { %>
-          <h2>What it is</h2>
-          <% detail.intro.forEach(function (para) { %><p><%= para %></p><% }); %>
+        <h2>What it is</h2>
+        <p><%= detail.answer %></p>
+        <% detail.intro.forEach(function (para) { %><p><%= para %></p><% }); %>
+        <h2><%= detail.problem.title %></h2>
+        <p><%= detail.problem.body %></p>
+        <h2><%= detail.audience.title %></h2>
+        <p><%= detail.audience.body %></p>
+        <% if (detail.technologies) { %>
+          <h2>What we build it with</h2>
+          <p><%= detail.technologies %></p>
         <% } %>
-        <% if (detail && detail.problem) { %>
-          <h2><%= detail.problem.title %></h2>
-          <p><%= detail.problem.body %></p>
+        <% if (examples.length) { %>
+          <h2>Built by Darsh</h2>
+          <% examples.forEach(function (e) { %>
+            <p><%= e.text %> <a class="link" href="<%= e.project.caseStudy ? e.project.caseStudy.path : '/work#' + e.id %>">See <%= e.project.name %></a>.</p>
+          <% }); %>
         <% } %>
-        <% if (detail && detail.audience) { %>
-          <h2><%= detail.audience.title %></h2>
-          <p><%= detail.audience.body %></p>
-        <% } %>
-        <% if (detail) { %>
-          <h2>Where we work</h2>
-          <p>Darsh is based in Fishers, Indiana, and works with companies in <% navCities.forEach(function (c, i) { %><%= i === 0 ? '' : i === navCities.length - 1 ? ' and ' : ', ' %><a class="link" href="<%= c.path %>"><%= c.name %></a><% }); %>.</p>
-        <% } %>
-        <% if (!detail) { %>
-          <h2>What it is</h2>
-          <p><%= service.tagline %> We build it around the way your business already works, ship it in working increments, and hand over the source and documentation at the end.</p>
-        <% } %>
+        <h2>Where we work</h2>
+        <p>Darsh is based in Fishers, Indiana, and works with companies in <%- include('partials/city-links') %> and the rest of <a class="link" href="<%= region.path %>">Hamilton County and Central Indiana</a>.</p>
       </div>
 
       <aside class="aside glass" data-light>
@@ -187,7 +123,7 @@
           <% (service.features || []).forEach(function (f) { %><li><%= f %></li><% }); %>
         </ul>
         <a href="#contact" class="btn btn-block">Talk about your project</a>
-        <p class="note">We reply within one business day — usually faster.</p>
+        <p class="note">We reply within one business day, usually faster.</p>
       </aside>
     </div>
   </section>
@@ -211,6 +147,42 @@
   </section>
   <% } %>
 
+  <!-- DETAIL: custom or off the shelf -->
+  <% if (detail.comparison) { var cmp = detail.comparison; %>
+  <section class="section" id="compare">
+    <div class="wrap">
+      <p class="eyebrow">Custom or off the shelf</p>
+      <h2 class="fade"><%= cmp.title %></h2>
+      <p class="lead"><%= cmp.lede %></p>
+      <div class="compare glass" data-light>
+        <table>
+          <thead><tr><% cmp.columns.forEach(function (c) { %><% if (c) { %><th scope="col"><%= c %></th><% } else { %><td></td><% } %><% }); %></tr></thead>
+          <tbody>
+            <% cmp.rows.forEach(function (row) { %>
+            <tr><th scope="row"><%= row[0] %></th><% row.slice(1).forEach(function (cell, i) { %><td data-label="<%= cmp.columns[i + 1] %>"><%= cell %></td><% }); %></tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+      <p class="lead"><%= cmp.advice %></p>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- DETAIL: industries -->
+  <% if ((detail.industries || []).length) { %>
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow">Industries</p>
+      <h2 class="fade">Where it gets used</h2>
+      <div class="pairs">
+        <% detail.industries.forEach(function (ind) { %><article><h3><%= ind.name %></h3><p><%= ind.body %></p></article><% }); %>
+      </div>
+      <p class="acts"><a href="/industries" class="btn">Industries we build for</a></p>
+    </div>
+  </section>
+  <% } %>
+
   <!-- DETAIL: outcomes -->
   <% if (detail && (detail.outcomes || []).length) { %>
   <section class="section">
@@ -218,7 +190,7 @@
     <div class="wrap">
       <p class="eyebrow">What you get</p>
       <h2 class="fade">What you end up owning.</h2>
-      <p class="lead">Not a subscription you rent — a system your business keeps, with the source and the documentation to go with it.</p>
+      <p class="lead">A system your business keeps, with the source code and the documentation to go with it.</p>
       <div class="glow"><div class="cells glass glass-blur" data-light>
         <% detail.outcomes.forEach(function (o) { %>
           <article class="cell">
@@ -231,15 +203,34 @@
   </section>
   <% } %>
 
-  <!-- DETAIL: how we build it (same four steps as the home page, CMS-driven) -->
+  <!-- DETAIL: how we build it (its own steps, or the CMS ones from the home page) -->
   <section class="section">
     <div class="wrap">
       <p class="eyebrow"><%= content.process.fields.eyebrow %></p>
-      <h2 class="fade"><%= content.process.fields.title %></h2>
-      <p class="lead"><%= content.process.fields.lede %></p>
-      <%- include('partials/steps', { steps: content.process.steps || [] }) %>
+      <% if (detail.build) { %>
+        <h2 class="fade"><%= detail.build.title %></h2>
+        <%- include('partials/steps', { steps: detail.build.steps.map(function (st, i) { return { num: '0' + (i + 1), title: st.title, description: st.body }; }) }) %>
+      <% } else { %>
+        <h2 class="fade"><%= content.process.fields.title %></h2>
+        <p class="lead"><%= content.process.fields.lede %></p>
+        <%- include('partials/steps', { steps: content.process.steps || [] }) %>
+      <% } %>
     </div>
   </section>
+
+  <!-- DETAIL: questions -->
+  <% if ((detail.faqs || []).length) { %>
+  <section class="section" id="faq">
+    <div class="wrap faq">
+      <div>
+        <p class="eyebrow">Questions</p>
+        <h2 class="fade">What people ask first</h2>
+        <p class="lead">More answers are on our <a class="link" href="/faq">FAQ page</a>.</p>
+      </div>
+      <%- include('partials/faq-list', { items: detail.faqs }) %>
+    </div>
+  </section>
+  <% } %>
 
   <!-- DETAIL: related services -->
   <% if ((related || []).length) { %>

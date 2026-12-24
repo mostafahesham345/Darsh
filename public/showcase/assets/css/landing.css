@@ -257,3 +257,5 @@ em { font-style: normal; }
   .kpi__num { font-size: 1.45rem; }
   .inv__labels, .inv__item { grid-template-columns: minmax(0, 1fr) 50px 72px 26px; gap: 6px; }
 }
+.sc-footer__inner { flex-wrap: wrap; }
+.sc-footer__inner span a:hover { color: var(--yellow); }

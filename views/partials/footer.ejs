@@ -11,11 +11,18 @@
    * does not have yet: narrow headers show only four links, and nothing should be
    * reachable from the menu alone.
    */
-  function fHref(h) { return (!home && h && h.charAt(0) === '#') ? '/' + h : h; }
+  function fHref(h) {
+    var href = String(h || '').trim();
+    if (href === '#contact') return '/contact';
+    if (href.charAt(0) === '#') return home ? href : '/' + href;
+    return /^\/[^?#]*$/.test(href) ? href.toLowerCase() : href;
+  }
   var ft = content.footer || { fields: {}, images: {}, links: [] };
   var ftFields = ft.fields || {};
   var ftLogo = (ft.images && ft.images.logo && ft.images.logo.url) || '/images/Logo.webp';
-  var ftServices = (typeof navServices !== 'undefined' && navServices) || [];
+  // The six most asked for; the rest are one click away on /services.
+  var FEATURED = ['custom-software-development', 'inventory-management', 'web-app-development', 'mobile-app-development', 'embedded-systems', 'ai-automation'];
+  var ftServices = FEATURED.map(function (slug) { return navServices.find(function (s) { return s.slug === slug; }); }).filter(Boolean);
   var ftIndustries = (typeof navIndustries !== 'undefined' && navIndustries) || [];
   var ftCities = (typeof navCities !== 'undefined' && navCities) || [];
   var seen = { '/services': 1, '/industries': 1 };
@@ -31,14 +38,14 @@
 <footer class="foot">
   <div class="wrap foot-grid">
     <div class="foot-brand">
-      <img src="<%= ftLogo %>" alt="" width="52" height="52" loading="lazy" decoding="async" />
+      <img src="<%= cld(ftLogo, 'h_156') %>" alt="" width="52" height="52" loading="lazy" decoding="async" />
       <strong data-cms="footer.fields.brandName"><%= ftFields.brandName || 'Darsh' %></strong>
       <span data-cms="footer.fields.brandTagline"><%= ftFields.brandTagline %></span>
       <% if (tel) { %><a href="<%= tel.href %>"><%= tel.display %></a><% } %>
     </div>
     <nav aria-label="Services">
       <h3>Services</h3>
-      <% ftServices.slice(0, 6).forEach(function (s) { %><a href="/services/<%= s.slug %>"><%= s.title %></a><% }); %>
+      <% ftServices.forEach(function (s) { %><a href="/services/<%= s.slug %>"><%= s.title %></a><% }); %>
       <a href="/services">All services</a>
     </nav>
     <nav aria-label="Industries">
@@ -49,12 +56,14 @@
     <nav aria-label="Locations">
       <h3>Locations</h3>
       <% ftCities.forEach(function (c) { %><a href="<%= c.path %>">Software developers in <%= c.name %></a><% }); %>
+      <a href="/software-developers">All areas we serve</a>
     </nav>
     <nav aria-label="Company">
       <h3>Company</h3>
-      <% ftLinks.forEach(function (link) { %><a href="<%= link.href === '#contact' ? '/contact' : fHref(link.href) %>"><%= link.label %></a><% }); %>
+      <% ftLinks.forEach(function (link) { %><a href="<%= fHref(link.href) %>"><%= link.label %></a><% }); %>
       <a href="/about">About Darsh</a>
       <a href="/work">Case studies</a>
+      <a href="/faq">Questions and answers</a>
       <a href="/showcase/">Design showcase</a>
     </nav>
   </div>
