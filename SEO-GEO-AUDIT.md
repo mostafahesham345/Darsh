@@ -119,8 +119,9 @@ accessibility, best practices and SEO, before and after.
 | Case studies | 909 → 910 ms | 0.004 → 0.000 | 214 → 118 KB |
 | Fishers | 910 → 910 ms | 0.004 → 0.000 | 73 → 74 KB |
 
-The live home page downloaded 459 KB before, partly because client logos were sent much larger than shown.
-A local copy has no database or uploaded logos, so the saving there has to be measured live.
+Live, one phone run each: the home page went from 459 to 165 KB, mainly because client logos were sent much larger than
+shown. It scored 100 before and 99 after, with the largest paint at 1.04 and 1.17 seconds. One run each cannot tell that
+difference from normal variation. The inventory page stayed at 100.
 Interaction to Next Paint needs real visitors; Search Console will show it once there are enough.
 
 ## 9. Competitors, in short
@@ -171,6 +172,8 @@ then answer 404, and the old ones keep working.
 | Day 30 | Repeat the 9 questions in ChatGPT, Gemini, Perplexity, Copilot and Google. Google profile and two listings live | A first baseline per tool |
 | Day 60 | Repeat. Read Search Console → Performance | Searches with views but few clicks: improve those titles and answers |
 | Day 90 | Repeat and compare the three months | Which pages are cited. Extend those, and publish a real inventory case study |
+
+After deployment, `npm run check:seo` passed on the live site: 34 pages and 288 internal addresses, no problems.
 
 ## 14. What was not checked
 
