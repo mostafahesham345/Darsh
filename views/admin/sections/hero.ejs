@@ -6,7 +6,7 @@
   <main class="main" id="main">
     <div class="page-head">
       <h1>Hero / landing</h1>
-      <p>The big area at the top of the page — headline, subtitle, buttons, and stats.</p>
+      <p>The big area at the top of the page — one sentence, the big D, and the buttons. The badge and subtitle show just below it.</p>
     </div>
 
     <% if (saved) { %><div class="alert alert-ok">Saved! Your changes are live.</div><% } %>
@@ -18,13 +18,13 @@
         <div class="field">
           <label>Badge text</label>
           <input type="text" name="fields[badge]" value="<%= section.fields.badge %>" />
-          <div class="help">Small line at the top of the hero — e.g. "Now taking projects for Q3 · 2026".</div>
+          <div class="help">Small line above the subtitle, just below the big D — e.g. "Now taking projects for Q3 · 2026".</div>
         </div>
       </div>
 
       <div class="form">
         <h2>Headline</h2>
-        <p class="hint">The big bold title. The two lines fade from the logo's yellow to white.</p>
+        <p class="hint">The one sentence above the big D. It fades from the logo's yellow to white.</p>
         <div class="field">
           <label>Line 1</label>
           <input type="text" name="fields[titleLine1]" value="<%= section.fields.titleLine1 %>" />

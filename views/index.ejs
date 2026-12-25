@@ -177,27 +177,34 @@
   <main id="main">
     <!-- HERO -->
     <section class="hero" id="top">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <% if (hero.fields.badge) { %><p class="eyebrow" data-cms="hero.fields.badge"><%= hero.fields.badge %></p><% } %>
-          <h1 class="fade">
-            <span data-cms="hero.fields.titleLine1"><%= hero.fields.titleLine1 %></span>
-            <span data-cms="hero.fields.titleLine2"><%= hero.fields.titleLine2 %></span>
-            <span data-cms="hero.fields.titleAccent"><%= hero.fields.titleAccent %></span><span data-cms="hero.fields.titleSuffix"><%= hero.fields.titleSuffix %></span>
-          </h1>
-          <p class="lead" data-cms="hero.fields.sub"><%= hero.fields.sub %></p>
-          <div class="acts">
-            <% if (hero.links && hero.links.primaryCta && hero.links.primaryCta.label) { %>
-              <a href="<%= hero.links.primaryCta.href %>" class="btn btn-yellow"><%= hero.links.primaryCta.label %></a>
-            <% } %>
-            <% if (hero.links && hero.links.secondaryCta && hero.links.secondaryCta.label) { %>
-              <a href="<%= hero.links.secondaryCta.href %>" class="btn"><%= hero.links.secondaryCta.label %></a>
-            <% } %>
-          </div>
-        </div>
+      <canvas class="hero-wires" id="heroWires" aria-hidden="true"></canvas>
+      <div class="wrap hero-stack">
+        <h1 class="fade">
+          <span data-cms="hero.fields.titleLine1"><%= hero.fields.titleLine1 %></span>
+          <span data-cms="hero.fields.titleLine2"><%= hero.fields.titleLine2 %></span>
+          <span data-cms="hero.fields.titleAccent"><%= hero.fields.titleAccent %></span><span data-cms="hero.fields.titleSuffix"><%= hero.fields.titleSuffix %></span>
+        </h1>
         <%- include('partials/hero-logo') %>
+        <div class="acts">
+          <% if (hero.links && hero.links.primaryCta && hero.links.primaryCta.label) { %>
+            <a href="<%= hero.links.primaryCta.href %>" class="btn btn-yellow"><%= hero.links.primaryCta.label %></a>
+          <% } %>
+          <% if (hero.links && hero.links.secondaryCta && hero.links.secondaryCta.label) { %>
+            <a href="<%= hero.links.secondaryCta.href %>" class="btn"><%= hero.links.secondaryCta.label %></a>
+          <% } %>
+        </div>
       </div>
     </section>
+
+    <% if (hero.fields.sub) { %>
+    <!-- INTRO: who Darsh is and where it works -->
+    <section class="hero-intro" aria-label="About <%= brandName %>">
+      <div class="wrap">
+        <% if (hero.fields.badge) { %><p class="eyebrow" data-cms="hero.fields.badge"><%= hero.fields.badge %></p><% } %>
+        <p class="lead" data-cms="hero.fields.sub"><%= hero.fields.sub %></p>
+      </div>
+    </section>
+    <% } %>
 
     <% if (brandLogos.length) { %>
     <!-- BRANDS -->
@@ -416,5 +423,6 @@
 
   <script src="<%= typeof asset === 'function' ? asset('/js/landing.js') : '/js/landing.js' %>" defer></script>
   <script src="<%= typeof asset === 'function' ? asset('/js/hero-logo.js') : '/js/hero-logo.js' %>" defer></script>
+  <script src="<%= typeof asset === 'function' ? asset('/js/hero-wires.js') : '/js/hero-wires.js' %>" defer></script>
 </body>
 </html>
