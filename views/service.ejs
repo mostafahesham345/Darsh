@@ -247,6 +247,7 @@
           </a>
         <% }); %>
       </div>
+      <% if (reading.length) { %><p class="lead">Still deciding? Read <% reading.forEach(function (g, i) { %><%= i ? ' or ' : '' %><a class="link" href="<%= g.path %>"><%= g.h1 %></a><% }); %></p><% } %>
       <p class="acts"><a href="/services" class="btn">See all services</a></p>
     </div>
   </section>

@@ -240,6 +240,10 @@ a.cell:focus-visible { outline-offset: -4px; border-radius: 18px; }
 .prose h2:first-child { margin-top: 0; }
 .prose p { margin-top: 1.05em; max-width: 40em; font-size: 1.1rem; line-height: 1.72; }
 .prose > p:first-child { margin-top: 0; }
+.prose .compare { margin-top: 28px; }
+.prose .compare + p { margin-top: 28px; }
+.prose .compare tbody th { width: 34%; }
+.page-hero .lead + .note { margin-top: 20px; color: var(--muted); }
 .aside { position: sticky; top: 108px; padding: 32px 30px; }
 .aside > * { position: relative; z-index: 1; }
 .aside h2 { font-size: 1.25rem; }
@@ -280,7 +284,7 @@ a.cell:focus-visible { outline-offset: -4px; border-radius: 18px; }
 @media (max-width: 720px) {
   .compare thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .compare table, .compare tbody, .compare tr, .compare th, .compare td { display: block; }
-  .compare tbody th { width: auto; padding: 22px 0 6px; font-size: 1.15rem; }
+  .compare tbody th, .prose .compare tbody th { width: auto; padding: 22px 0 6px; font-size: 1.15rem; }
   .compare tbody tr:first-child { border-top: 0; }
   .compare td { padding: 6px 0; }
   .compare tr:last-child td:last-child, .compare td:last-child { padding-bottom: 20px; }

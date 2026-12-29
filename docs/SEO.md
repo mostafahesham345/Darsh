@@ -11,6 +11,7 @@ For whoever changes the site next. The dated audit is in `../SEO-GEO-AUDIT.md`.
 | Services | `lib/services-data.js` |
 | Cities, area hub, case studies, about, contact, FAQ | `lib/company-data.js` |
 | Industries | `lib/industries-data.js` |
+| Guides | `lib/guides-data.js` |
 | Title, description, canonical, link preview | `views/partials/page-head.ejs` (home page: `views/index.ejs`) |
 | `/robots.txt`, `/sitemap.xml` | end of `routes/public.js` |
 | Home page text | Admin → Website Content. `lib/defaults.js` is only the fallback |
@@ -37,9 +38,9 @@ Admin → Selected work. `matchUrl` ties the two together: without a card the pr
 hidden. Add `caseStudy` to give it its own page under `/work/`, only when there is enough
 true material.
 
-**Article.** There are none yet. Follow the case study pattern: a data entry with `path`,
-`seoTitle`, `metaDescription`, `h1`, `sections` and `updated`, a loop in `COMPANY_ROUTES`,
-and `type: 'Article'` with a real author and date.
+**Guide.** Add an entry to `guides` in `lib/guides-data.js` (the comment there lists every field).
+It appears at `/guides/<slug>`, on `/guides`, in the sitemap and on the service pages named in `related`.
+Guides are signed "Darsh", because the site does not say who runs it. Open every source you list.
 
 After changing a page's text, set its `updated` date in `lib/site-pages.js`.
 
@@ -55,8 +56,8 @@ After changing a page's text, set its `updated` date in `lib/site-pages.js`.
 ## Before publishing
 
 ```
-npm start                 # in one terminal
-npm run check:seo         # in another
+BASE_URL=http://localhost:3000 npm start   # in one terminal
+npm run check:seo                          # in another
 ```
 
 It opens every page in the sitemap and reports broken links, missing or repeated titles,
