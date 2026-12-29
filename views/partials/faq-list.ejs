@@ -1,9 +1,10 @@
-<%# Questions as an open/close list. Locals: { items: [{ q, a }] } %>
+<%# Questions as an open/close list. Locals: { items: [{ q, a, link? }] } %>
 <div class="faq-list">
   <% items.forEach(function (faq, idx) { %>
     <details<%= idx === 0 ? ' open' : '' %>>
       <summary><h3><%= faq.q %></h3></summary>
       <p><%= faq.a %></p>
+      <% if (faq.link) { %><p><a class="more" href="<%= faq.link.href %>"><%= faq.link.label %> <span class="arr" aria-hidden="true">→</span></a></p><% } %>
     </details>
   <% }); %>
 </div>

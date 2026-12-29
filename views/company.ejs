@@ -1,16 +1,18 @@
 <%
   /*
    * Company pages: /about, /contact, /work, /work/<case study>, /faq,
-   * /software-developers and /software-developers/<city>.
+   * /software-developers, /software-developers/<city>, /guides and
+   * /guides/<slug>.
    * One template, because they share the whole shell; `kind` picks the middle.
-   * Copy: lib/company-data.js. Styles: public/css/site.css.
+   * Copy: lib/company-data.js, lib/guides-data.js. Styles: public/css/site.css.
    *
    * Locals: { content, kind, page, trail, project, projects, region, cities,
-   *           faqGroups, featured, areas, email, jsonLd, formToken }
+   *           faqGroups, guides, featured, areas, email, jsonLd, formToken }
    */
   var tel = seo.phoneParts();
   var areaText = areas.length > 1 ? areas.slice(0, -1).join(', ') + ' and ' + areas[areas.length - 1] : areas.join('');
   var local = kind === 'city' || kind === 'region';
+  function longDate(iso) { return new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' }); }
   // Small copies of the bundled screenshots.
   function srcset(src) {
     if (!/^\/images\/work-[\w-]+\.webp$/.test(src)) return '';
@@ -36,10 +38,11 @@
       <p class="eyebrow"><%= page.eyebrow || 'Case study' %></p>
       <h1 class="fade"><%= page.h1 %></h1>
       <p class="lead"><%= page.lede %></p>
+      <% if (kind === 'guide') { %><p class="note">By Darsh, Fishers, Indiana. Updated <time datetime="<%= page.updated %>"><%= longDate(page.updated) %></time></p><% } %>
       <div class="acts">
         <a href="#contact" class="btn btn-yellow">Start a project</a>
         <% if (kind === 'contact' && tel) { %><a href="<%= tel.href %>" class="btn">Call <%= tel.display %></a>
-        <% } else if (kind === 'work' || kind === 'faq') { %><a href="/services" class="btn">All services</a>
+        <% } else if (kind === 'work' || kind === 'faq' || kind === 'guides') { %><a href="/services" class="btn">All services</a>
         <% } else if (kind === 'case') { %><a href="<%= project.url %>" class="btn" target="_blank" rel="noopener">Open <%= project.name %></a>
         <% } else { %><a href="/work" class="btn">See our work</a><% } %>
       </div>
@@ -56,8 +59,25 @@
       <% page.sections.forEach(function (sec) { %>
         <h2><%= sec.title %></h2>
         <% sec.body.forEach(function (para) { %><p><%= para %></p><% }); %>
+        <% if (sec.list) { %><ul class="ticks"><% sec.list.forEach(function (item) { %><li><%= item %></li><% }); %></ul><% } %>
+        <% if (sec.table) { %>
+        <div class="compare glass" data-light>
+          <table>
+            <thead><tr><% sec.table.head.forEach(function (c) { %><th scope="col"><%= c %></th><% }); %></tr></thead>
+            <tbody>
+              <% sec.table.rows.forEach(function (row) { %>
+              <tr><th scope="row"><%= row[0] %></th><% row.slice(1).forEach(function (cell, i) { %><td data-label="<%= sec.table.head[i + 1] %>"><%= cell %></td><% }); %></tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+        <% } %>
         <% if (sec.link) { %><p><a class="more" href="<%= sec.link.href %>"><%= sec.link.label %> <span class="arr" aria-hidden="true">→</span></a></p><% } %>
       <% }); %>
+      <% if (kind === 'guide') { %>
+        <h2>Sources</h2>
+        <ul class="ticks"><% page.sources.forEach(function (s) { %><li><a class="link" href="<%= s.url %>" target="_blank" rel="noopener"><%= s.title %></a></li><% }); %></ul>
+      <% } %>
       </div>
       <aside class="aside glass" data-light>
         <% if (kind === 'case') { %>
@@ -133,6 +153,19 @@
   </section>
 <% } %>
 
+<% if (kind === 'guides') { %>
+  <section class="section section-first">
+    <div class="wrap">
+      <h2 class="fade">Pick a question</h2>
+      <div class="cells glass">
+        <% guides.forEach(function (g) { %>
+          <a class="cell" href="<%= g.path %>"><h3><%= g.h1 %></h3><p><%= g.metaDescription %></p></a>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+<% } %>
+
 <% if (kind === 'region') { %>
   <section class="section">
     <div class="wrap">
@@ -172,7 +205,7 @@
   </section>
 <% } %>
 
-<% var groups = kind === 'faq' ? faqGroups : (page.faqs ? [{ title: local ? 'Questions from ' + page.name : 'About this project', items: page.faqs }] : []);
+<% var groups = kind === 'faq' ? faqGroups : (page.faqs ? [{ title: local ? 'Questions from ' + page.name : kind === 'guide' ? 'More on this' : 'About this project', items: page.faqs }] : []);
    groups.forEach(function (g, gi) { %>
   <section class="section<%= kind === 'faq' && !gi ? ' section-first' : '' %>"<% if (!gi) { %> id="faq"<% } %>>
     <div class="wrap faq">
@@ -184,6 +217,22 @@
     </div>
   </section>
 <% }); %>
+
+<% if (kind === 'guide') { %>
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow">Keep reading</p>
+      <h2 class="fade">Related guides and services</h2>
+      <div class="cells glass">
+        <% guides.filter(function (g) { return g.slug !== page.slug; }).slice(0, 2).forEach(function (g) { %>
+          <a class="cell" href="<%= g.path %>"><h3><%= g.h1 %></h3><p>Guide</p></a>
+        <% }); featured.slice(0, 2).forEach(function (s) { %>
+          <a class="cell" href="/services/<%= s.slug %>"><h3><%= s.title %></h3><p><%= s.tagline %></p></a>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+<% } %>
 
   <%- include('partials/contact', {
     content: content, title: content.contact.fields.title,

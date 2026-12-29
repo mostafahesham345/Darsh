@@ -22,7 +22,8 @@ import {
   resolveCaseStudy,
 } from '../lib/industries-data.js';
 import { pages as companyPages, cities, region, projects as allProjects, faqGroups, resolveProjects } from '../lib/company-data.js';
-import { absoluteUrl, areaNames, buildItemList, buildPageGraph, buildService } from '../lib/seo.js';
+import { guides, guidesIndex } from '../lib/guides-data.js';
+import { absoluteUrl, areaNames, buildArticle, buildItemList, buildPageGraph, buildService } from '../lib/seo.js';
 import { SITE_PAGES } from '../lib/site-pages.js';
 import { issueFormToken, checkFormToken, spamReason } from '../lib/spam.js';
 
@@ -334,6 +335,7 @@ router.get('/services/:slug', async (req, res, next) => {
       service,
       detail,
       related: detail.related.map(getService).filter(Boolean),
+      reading: guides.filter((g) => g.related.includes(service.slug)).slice(0, 2),
       examples: detail.examples
         .map((e) => ({ ...e, project: live.find((p) => p.id === e.id) }))
         .filter((e) => e.project),
@@ -497,14 +499,18 @@ router.get('/industries/:slug', async (req, res, next) => {
 
 /* ------------------------------------------------------------------------ *
  * Company pages: /about, /contact, /work, /work/<case study>, /faq, the area
- * hub at /software-developers and /software-developers/<city>.
- * All render views/company.ejs with copy from lib/company-data.js.
+ * hub at /software-developers and /software-developers/<city>, and the guides
+ * at /guides and /guides/<slug>.
+ * All render views/company.ejs with copy from lib/company-data.js and
+ * lib/guides-data.js.
  * ------------------------------------------------------------------------ */
 const COMPANY_ROUTES = [
   ...Object.entries(companyPages),
   ['region', region],
   ...cities.map((city) => ['city', city]),
   ...allProjects.filter((p) => p.caseStudy).map((p) => ['case', { ...p.caseStudy, projectId: p.id }]),
+  ['guides', guidesIndex],
+  ...guides.map((g) => ['guide', g]),
 ];
 
 /** Where a company page sits, for its breadcrumb trail. */
@@ -512,6 +518,7 @@ function companyTrail(kind, page) {
   const parents = {
     city: [{ name: region.crumb, path: region.path }],
     case: [{ name: companyPages.work.crumb, path: companyPages.work.path }],
+    guide: [{ name: guidesIndex.crumb, path: guidesIndex.path }],
   };
   return [{ name: 'Home', path: '/' }, ...(parents[kind] || []), { name: page.crumb, path: page.path }];
 }
@@ -558,10 +565,18 @@ for (const [kind, page] of COMPANY_ROUTES) {
         mainEntity = { '@id': service['@id'] };
       }
 
+      if (kind === 'guides') {
+        mainEntity = buildItemList({ baseUrl, name: page.h1, items: guides.map((g) => ({ name: g.h1, path: g.path })) });
+      } else if (kind === 'guide') {
+        const article = buildArticle({ baseUrl, guide: page });
+        extra.push(article);
+        mainEntity = { '@id': article['@id'] };
+      }
+
       const trail = companyTrail(kind, page);
       const faqs = kind === 'faq' ? faqGroups.flatMap((g) => g.items) : page.faqs || [];
       res.render('company', {
-        content, kind, page, trail, project, region, cities, faqGroups,
+        content, kind, page, trail, project, region, cities, faqGroups, guides,
         projects: live,
         jsonLd: [buildPageGraph({
           baseUrl,
@@ -569,7 +584,7 @@ for (const [kind, page] of COMPANY_ROUTES) {
           page: { path: page.path, type: page.type, name: page.h1, description: page.metaDescription },
           trail, faqs, mainEntity, extra,
         })],
-        featured: (page.services || []).map(getService).filter(Boolean),
+        featured: (page.services || page.related || []).map(getService).filter(Boolean),
         areas: areaNames(),
         // Only the address meant for the public, never the admin login fallback.
         email: process.env.CONTACT_EMAIL || '',
