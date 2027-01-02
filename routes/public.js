@@ -228,6 +228,25 @@ async function sendLeadAutoReply(lead) {
   });
 }
 
+async function sendReviewNotification(review, adminUrl) {
+  const to = contactRecipient();
+  if (!to) return;
+  const stars = '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating);
+  const bodyHtml = `
+    <h1 style="font-family:'Space Grotesk',sans-serif;font-size:22px;margin:0 0 8px;color:#0a1f44;">New review</h1>
+    <p style="color:#6b7280;margin:0 0 24px;">Left on the Darsh website. It stays hidden until you approve it.</p>
+    <div style="font-size:20px;color:#b8860b;letter-spacing:2px;margin-bottom:6px;">${stars}</div>
+    <p style="margin:0 0 14px;font-weight:600;">${escapeHtml(review.name)}${review.role ? `, ${escapeHtml(review.role)}` : ''}</p>
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px;line-height:1.6;">${escapeHtml(review.text).replace(/\n/g, '<br/>')}</div>
+    <p style="margin:24px 0 0;"><a href="${escapeHtml(adminUrl)}" style="display:inline-block;background:#0a1f44;color:#f7e27e;font-weight:700;text-decoration:none;padding:14px 28px;border-radius:10px;font-size:15px;">Read and approve</a></p>
+  `;
+  await sendMail({
+    to,
+    subject: `New review from ${review.name} (${review.rating} out of 5)`,
+    html: emailShell({ title: 'New review', preheader: `${review.rating} out of 5 from ${review.name}`, bodyHtml }),
+  });
+}
+
 router.post('/reviews', async (req, res) => {
   try {
     const body = req.body || {};
@@ -252,7 +271,13 @@ router.post('/reviews', async (req, res) => {
     if (!isReady()) {
       return res.status(503).json({ ok: false, error: 'Reviews are temporarily unavailable.' });
     }
-    await createReview({ name, role, text, rating });
+    const review = { name, role, text, rating };
+    await createReview(review);
+
+    // Tell the studio. The review is already saved, so the visitor neither waits for this nor sees it fail.
+    if (mailReady()) {
+      sendReviewNotification(review, absoluteUrl(siteOrigin(req), '/admin/reviews')).catch((err) => console.warn('[reviews] notification email failed:', err.message));
+    }
     return res.json({ ok: true });
   } catch (err) {
     console.error('[reviews] submit error:', err);
