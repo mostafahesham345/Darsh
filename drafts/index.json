@@ -19,5 +19,6 @@
   "tays-sweet-shop": {"business": "Tay's Sweet Shop", "updatedAt": "2026-12-27T20:20:10.000Z"},
   "vacuums-and-more": {"business": "Vacuums & More", "updatedAt": "2026-12-27T20:20:10.000Z"},
   "joes-auto-service": {"business": "Joe's Auto Service", "updatedAt": "2026-12-27T20:20:10.000Z"},
-  "amouri-motors": {"business": "Amouri Motors", "updatedAt": "2026-12-31T08:05:00.000Z"}
+  "amouri-motors": {"business": "Amouri Motors", "updatedAt": "2026-12-31T08:05:00.000Z"},
+  "coffee-shop": {"business": "Amber Pour", "sample": "coffee shop", "updatedAt": "2027-01-02T05:00:00.000Z"}
 }

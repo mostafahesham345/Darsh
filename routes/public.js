@@ -23,6 +23,7 @@ import {
 } from '../lib/industries-data.js';
 import { pages as companyPages, cities, region, projects as allProjects, faqGroups, resolveProjects } from '../lib/company-data.js';
 import { guides, guidesIndex } from '../lib/guides-data.js';
+import { samples } from '../lib/samples-data.js';
 import { absoluteUrl, areaNames, buildArticle, buildItemList, buildPageGraph, buildService } from '../lib/seo.js';
 import { SITE_PAGES } from '../lib/site-pages.js';
 import { issueFormToken, checkFormToken, spamReason } from '../lib/spam.js';
@@ -461,6 +462,30 @@ function buildIndustryJsonLd({ req, industry, demos = [], linked = [] }) {
     faqs: industry.faqs || [],
     extra,
   })];
+}
+
+/* Sample websites for a trade: a page search engines can read, in front of a
+ * draft that they cannot (/drafts/* is noindex). Content: lib/samples-data.js. */
+for (const sample of samples) {
+  router.get(sample.path, async (req, res, next) => {
+    try {
+      const baseUrl = siteOrigin(req);
+      res.render('sample', {
+        content: await getAllSections(),
+        sample,
+        jsonLd: [buildPageGraph({
+          baseUrl,
+          brandName: brand(),
+          page: { path: sample.path, name: sample.h1, description: sample.metaDescription },
+          trail: [{ name: 'Home', path: '/' }, { name: 'Industries', path: '/industries' }, { name: sample.industry.name, path: sample.industry.path }, { name: sample.crumb, path: sample.path }],
+          faqs: sample.faqs,
+        })],
+        formToken: issueFormToken(),
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
 }
 
 router.get('/industries', async (req, res, next) => {
