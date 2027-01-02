@@ -1,0 +1,97 @@
+<%
+  /* One sample website page, /samples/<name>. Content: lib/samples-data.js. */
+  var brandName = process.env.BUSINESS_NAME || content.footer.fields.brandName || 'Darsh';
+  var open = 'target="_blank" rel="noopener"';
+%>
+<!doctype html>
+<html lang="en">
+<%- include('partials/page-head', { content: content, pageTitle: sample.seoTitle + ' | ' + brandName, pageDescription: sample.metaDescription, pagePath: sample.path, jsonLd: jsonLd }) %>
+<body>
+  <%- include('partials/nav', { content: content, home: false }) %>
+
+  <main id="main">
+  <header class="page-hero">
+    <%- include('partials/dlines', { id: 'hero', cls: 'dl-hero' }) %>
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/industries">Industries</a>
+        <span aria-hidden="true">/</span>
+        <a href="<%= sample.industry.path %>"><%= sample.industry.name %></a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page"><%= sample.crumb %></span>
+      </nav>
+      <p class="eyebrow"><%= sample.eyebrow %></p>
+      <h1 class="fade"><%= sample.h1 %></h1>
+      <p class="lead"><%= sample.lede %></p>
+      <div class="acts">
+        <a href="<%= sample.draft %>" class="btn btn-yellow" <%- open %>>Open the live sample</a>
+        <a href="#contact" class="btn">Ask for one like it</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="section section-first">
+    <div class="wrap">
+      <a class="card" href="<%= sample.draft %>" <%- open %>>
+        <div class="pic"><img src="<%= sample.pictures.laptop.src %>" alt="<%= sample.pictures.laptop.alt %>" width="1280" height="800" decoding="async" /></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="fade"><%= sample.partsTitle %></h2>
+      <div class="pairs">
+        <% sample.parts.forEach(function (p) { %><article><h3><%= p.title %></h3><p><%= p.body %></p></article><% }); %>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap app">
+      <div class="app-copy">
+        <h2 class="fade">The same site on a phone</h2>
+        <p>The phone has its own layout and its own pour, drawn to fit a narrow screen.</p>
+        <p class="acts"><a href="<%= sample.draft %>" class="btn" <%- open %>>Open the live sample</a></p>
+      </div>
+      <div class="shots" tabindex="0" role="group" aria-label="Pictures of the sample on a phone">
+        <% sample.pictures.phone.forEach(function (p) { %><img src="<%= p.src %>" alt="<%= p.alt %>" width="585" height="1266" loading="lazy" decoding="async" /><% }); %>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="fade"><%= sample.changesTitle %></h2>
+      <div class="pairs">
+        <% sample.changes.forEach(function (p) { %><article><h3><%= p.title %></h3><p><%= p.body %></p></article><% }); %>
+      </div>
+      <p class="acts"><a href="<%= sample.industry.path %>" class="btn">More <%= sample.business %> designs</a></p>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap faq">
+      <div><h2 class="fade">Questions about the sample</h2></div>
+      <div class="faq-list">
+        <% sample.faqs.forEach(function (faq, idx) { %>
+          <details<%= idx === 0 ? ' open' : '' %>>
+            <summary><h3><%= faq.q %></h3></summary>
+            <p><%= faq.a %></p>
+          </details>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <%- include('partials/contact', {
+    content: content, title: 'Talk to us about your ' + sample.business + '.',
+    placeholder: 'Your ' + sample.business + ', what you have now, and what you would like.', formToken: typeof formToken !== 'undefined' ? formToken : '' }) %>
+  </main>
+
+  <%- include('partials/footer', { content: content, home: false }) %>
+  <script src="<%= typeof asset === 'function' ? asset('/js/landing.js') : '/js/landing.js' %>" defer></script>
+</body>
+</html>

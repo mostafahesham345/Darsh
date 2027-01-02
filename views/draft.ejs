@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow, noarchive" />
-  <title>Draft website for <%= draft.business %> | Darsh</title>
+  <title><%= draft.sample ? `Sample ${draft.sample} website` : `Draft website for ${draft.business}` %> | Darsh</title>
   <link rel="icon" href="/images/favicon-32.png" />
   <link rel="preload" href="/fonts/onest.woff2" as="font" type="font/woff2" crossorigin />
   <style>
@@ -22,10 +22,11 @@
 <body>
   <header>
     <a href="/" aria-label="Darsh"><img src="/images/wordmark.webp" alt="" /></a>
-    <p><b>Draft made by <a href="/">Darsh</a> for <%= draft.business %>.</b> Not their official website. Booking and forms are for demonstration only.</p>
+    <% if (draft.sample) { %><p><b>Sample <%= draft.sample %> website by <a href="/">Darsh</a>.</b> <%= draft.business %> is a made-up name. Ordering is for demonstration only.</p>
+    <% } else { %><p><b>Draft made by <a href="/">Darsh</a> for <%= draft.business %>.</b> Not their official website. Booking and forms are for demonstration only.</p><% } %>
     <% if (phone) { %><a class="go" href="<%= phone.href %>">Call us</a><% } else { %><a class="go" href="/#contact">Contact us</a><% } %>
   </header>
-  <iframe src="/drafts/<%= draft.slug %>/view" title="Draft website for <%= draft.business %>" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+  <iframe src="/drafts/<%= draft.slug %>/view" title="<%= draft.sample ? 'Sample' : 'Draft' %> website for <%= draft.business %>" sandbox="allow-scripts allow-forms allow-modals"></iframe>
   <script>
     (function () {
       var left = 4;

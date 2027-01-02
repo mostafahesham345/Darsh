@@ -199,6 +199,19 @@
       <p class="eyebrow">Live demos</p>
       <h2 class="fade"><%= demos.length %> <%= industry.name %> directions you can click through.</h2>
       <% if (industry.demosIntro) { %><p class="lead"><%= industry.demosIntro %></p><% } %>
+      <% if (industry.sample) { %>
+      <div class="work">
+        <a class="card" href="<%= industry.sample.href %>">
+          <div class="pic"><img src="<%= industry.sample.image %>" alt="<%= industry.sample.alt %>" width="1280" height="800" loading="lazy" decoding="async" /></div>
+        </a>
+        <div>
+          <p class="eyebrow">Newest sample</p>
+          <h3><%= industry.sample.title %></h3>
+          <p class="lead"><%= industry.sample.text %></p>
+          <p class="acts"><a class="btn btn-yellow" href="<%= industry.sample.href %>">See the sample</a></p>
+        </div>
+      </div>
+      <% } %>
       <div class="work demos">
         <% demos.forEach(function (demo) { %>
           <a class="card" href="<%= demo.url %>" target="_blank" rel="noopener">
